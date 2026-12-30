@@ -32,6 +32,7 @@
 
   window.Banco = {
     linkDeFotos: Banco.linkDeFotos,
+    encerradas: Banco.encerradas,
     demonstracao: true,
     entrar: async (senha) => { admin = senha.length === 7; return ''; },
     sair: async () => {},

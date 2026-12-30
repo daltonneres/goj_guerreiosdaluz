@@ -10,7 +10,7 @@
   const sucesso = document.querySelector('.sucesso');
   const textoOriginal = botao.textContent;
   // só em dinheiro este botão já conclui; com Pix, ele leva ao pagamento
-  const textoBotao = () => (form.elements.pagamento?.value === 'dinheiro' ? 'ENVIAR INSCRIÇÃO' : textoOriginal);
+  const textoBotao = () => ({ dinheiro: 'ENVIAR INSCRIÇÃO', promo: 'CONTINUAR COM A 2ª PESSOA' }[form.elements.pagamento?.value] || textoOriginal);
   const PRIMEIRO_DIA = '2027-02-06';
   const IDADE_MINIMA = 14; // no primeiro dia; também está nas regras do banco
   const textoOutra = sucesso.querySelector('.outra').textContent;
@@ -29,7 +29,7 @@
   function fechar() {
     form.classList.add('fechado');
     botao.disabled = true;
-    aviso.textContent = form.dataset.fechado;
+    aviso.textContent = (Banco.encerradas() && form.dataset.encerrado) || form.dataset.fechado;
     sucesso.querySelector('.outra').hidden = true;
   }
 
@@ -48,6 +48,8 @@
     total.querySelector('small').textContent = centavos ? `${Lotes.reais(centavos / 100)} cada camiseta, no Pix` : 'O valor ainda não foi divulgado.';
   }
   let usadas = 0;
+  let promo = 0; // valor de 2 inscrições, enquanto a promoção estiver ligada no painel
+  let primeira = null; // { dados, respostas } da 1ª pessoa, enquanto a 2ª preenche
   let pix = null; // { chave, nome }, cadastrados no painel; null enquanto o banco não respondeu
   let pintarPix = []; // um para cada pagamento na tela
 
@@ -61,7 +63,12 @@
       comPix.querySelector('strong').textContent = Lotes.reais(lote.valor);
       comPix.querySelector('small').textContent = `${lote.numero}º lote`;
     } else comPix.querySelector('input').checked = false;
-    pagamento.querySelector('label:not(.com-pix) strong').textContent = Lotes.reais(Lotes.NO_DIA);
+    const comPromo = pagamento.querySelector('.com-promo');
+    const aviso2 = form.querySelector('.promocao');
+    comPromo.hidden = aviso2.hidden = !(promo && lote) || Boolean(primeira);
+    if (promo) comPromo.querySelector('strong').textContent = aviso2.querySelector('strong').textContent = `2 inscrições por ${Lotes.reais(promo)}`;
+    if (!(promo && lote)) comPromo.querySelector('input').checked = false;
+    pagamento.querySelector('.no-dia strong').textContent = Lotes.reais(Lotes.NO_DIA);
   }
 
   // Sem resposta do banco, o formulário continua aberto: quem decide é o envio.
@@ -71,6 +78,7 @@
       usadas = Math.min(agora.usadas, Lotes.VAGAS);
       pix = agora.pix;
       centavos = agora.centavos;
+      promo = agora.promo;
       mostrarTotal();
       pintarPix.forEach((pintar) => pintar());
       contarVagas();
@@ -78,6 +86,38 @@
       if (!agora[form.dataset.tabela]) fechar();
     } catch (erro) { console.error(erro); }
   }
+
+  // ---- Promoção: a 1ª pessoa fica guardada só nesta página até a 2ª terminar ----
+  const dupla = form.querySelector('.dupla');
+  const topo = () => { form.querySelector('h1').scrollIntoView(); form.elements.nome.focus({ preventScroll: true }); };
+  function mostrarDupla() {
+    pagamento.hidden = Boolean(primeira);
+    dupla.hidden = !primeira;
+    if (primeira) dupla.querySelector('strong').textContent = `1ª pessoa: ${primeira.dados.nome}`;
+    form.querySelectorAll('.campo').forEach((c) => mostrarErro(c, ''));
+    mostrarValores();
+    atualizarCondicionais();
+  }
+  function irParaSegunda(dados) {
+    const respostas = [...form.elements].filter((e) => e.name).map((e) => [e, e.value, e.checked]);
+    primeira = { dados, respostas };
+    form.reset();
+    id = novoId();
+    mostrarDupla();
+    topo();
+  }
+  function voltarParaPrimeira() {
+    primeira.respostas.forEach(([e, valor, marcado]) => { e.value = valor; e.checked = marcado; });
+    id = primeira.dados.id;
+    primeira = null;
+    mostrarDupla();
+    topo();
+  }
+  function promoAcabou() {
+    if (primeira) voltarParaPrimeira();
+    aviso.textContent = 'A promoção acabou agora. Os dados da 1ª pessoa continuam aqui: escolha outra forma de pagamento.';
+  }
+  dupla?.querySelector('button').addEventListener('click', () => { aviso.textContent = ''; voltarParaPrimeira(); });
 
   // previa: banco ainda não conectado. Mostra a tela de pagamento travada, e nada fica salvo.
   function mostrarSucesso(previa) {
@@ -140,7 +180,7 @@
     const bloco = document.querySelector('#modelo-pix').content.firstElementChild.cloneNode(true);
     const $ = (s) => bloco.querySelector(s);
     const recado = $('.aviso');
-    $('h2').textContent = `Pix de ${Lotes.reais(valor)}, ${total ? 'pedido' : 'inscrição'} de ${nome}`;
+    $('h2').textContent = `Pix de ${Lotes.reais(valor)}, ${total ? 'pedido' : inscricao.par ? 'inscrições' : 'inscrição'} de ${nome}`;
     $('.valor').textContent = Lotes.reais(valor);
     const passo = $('.passo').textContent;
     pintarPix.push(() => {
@@ -170,6 +210,7 @@
       const feito = inscricao.comprovante;
       $('.falta-pagar').hidden = feito;
       $('.reserva').textContent = total ? `O pedido de ${nome} está anotado, mas só fica completo com o comprovante.`
+        : inscricao.par ? `As vagas de ${nome} estão reservadas por ${Lotes.reais(valor)}. As inscrições só ficam completas com o comprovante.`
         : `A vaga de ${nome} está reservada por ${Lotes.reais(valor)}. A inscrição só fica completa com o comprovante.`;
       $('.recebido').textContent = feito ? 'Comprovante recebido.' : '';
       $('.anexar span').textContent = anexo ? 'COMPROVANTE ANEXADO' : 'ANEXAR COMPROVANTE';
@@ -198,7 +239,7 @@
       concluir.disabled = arquivo.disabled = true;
       concluir.textContent = 'ENVIANDO...';
       try {
-        await Banco.enviarComprovante(form.dataset.tabela, codigo, anexo);
+        await Banco.enviarComprovante(form.dataset.tabela, inscricao.par ? [codigo, inscricao.par] : [codigo], anexo);
         inscricao.comprovante = true;
         enviados = [...enviados.filter((e) => e !== inscricao), inscricao]; // passa a ser a última
         lembrar();
@@ -388,7 +429,17 @@
       return;
     }
 
-    if (pagamento) {
+    const naPromo = primeira || dados.pagamento === 'promo';
+    if (naPromo) {
+      if (!promo) { promoAcabou(); return; }
+      Object.assign(dados, { pagamento: 'pix', valor: promo / 2, lote: 4 });
+      if (!primeira) { irParaSegunda(dados); return; }
+      primeira.dados.valor = dados.valor;
+      if (dados.nome.toLowerCase() === primeira.dados.nome.toLowerCase() && dados.data_nascimento === primeira.dados.data_nascimento) {
+        aviso.textContent = 'A 2ª pessoa precisa ser diferente da 1ª.';
+        return;
+      }
+    } else if (pagamento) {
       const lote = Lotes.atual(usadas);
       const pix = dados.pagamento === 'pix' && lote;
       Object.assign(dados, pix ? { valor: lote.valor, lote: lote.numero } : { pagamento: 'dinheiro', valor: Lotes.NO_DIA, lote: 0 });
@@ -417,10 +468,16 @@
         // a internet caiu no envio anterior: se ele chegou, vale o preço daquela hora
         const repetir = incerto?.pagamento === dados.pagamento;
         if (repetir) Object.assign(dados, incerto);
-        await Banco.enviar(form.dataset.tabela, dados, repetir);
+        if (primeira) await Banco.enviarDupla(primeira.dados, dados);
+        else await Banco.enviar(form.dataset.tabela, dados, repetir);
       }
       incerto = null;
-      enviados.push({ nome: dados.nome.split(' ')[0], id, ...(total ? { valor: dados.centavos / 100, pix: true } : { valor: dados.valor, pix: dados.pagamento === 'pix' }) });
+      const primeiroNome = (d) => d.nome.split(' ')[0];
+      if (primeira) {
+        enviados.push({ nome: `${primeiroNome(primeira.dados)} e ${primeiroNome(dados)}`, id, par: primeira.dados.id, valor: dados.valor * 2, pix: true });
+        primeira = null;
+        mostrarDupla();
+      } else enviados.push({ nome: primeiroNome(dados), id, ...(total ? { valor: dados.centavos / 100, pix: true } : { valor: dados.valor, pix: dados.pagamento === 'pix' }) });
       lembrar();
       mostrarSucesso();
       sucesso.focus();
@@ -430,16 +487,22 @@
       aviso.textContent = erro.status
         ? 'Não foi possível enviar. Confira as respostas e tente de novo. Se continuar, fale com a equipe.'
         : 'Sem conexão com a internet. Suas respostas continuam aqui: tente enviar de novo.';
-      if (!erro.status && pagamento) incerto = { pagamento: dados.pagamento, valor: dados.valor, lote: dados.lote };
+      if (!erro.status && pagamento && !primeira) incerto = { pagamento: dados.pagamento, valor: dados.valor, lote: dados.lote };
       if (erro.status) incerto = null;
       if (erro.status === 403) { // fechou ou mudou de lote enquanto a pessoa preenchia
         const antes = centavos;
+        const promoAntes = promo;
         await conferirAberto();
+        if (primeira && promo !== promoAntes && !form.classList.contains('fechado')) {
+          if (promo) aviso.textContent = `A promoção mudou para ${Lotes.reais(promo)}. Confira e envie de novo.`;
+          else promoAcabou();
+          return;
+        }
         if (total && centavos !== antes && !form.classList.contains('fechado')) {
           aviso.textContent = 'O valor da camiseta mudou agora. Confira o total e envie de novo.';
         }
         const novo = Lotes.atual(usadas);
-        if (loteDoEnvio && novo?.numero !== loteDoEnvio && !form.classList.contains('fechado')) {
+        if (loteDoEnvio && loteDoEnvio !== 4 && novo?.numero !== loteDoEnvio && !form.classList.contains('fechado')) {
           aviso.textContent = `O ${loteDoEnvio}º lote acabou agora. ${novo ? `O Pix passou para ${Lotes.reais(novo.valor)}.` : 'O pagamento agora é em dinheiro, no dia.'} Confira e envie de novo.`;
         }
       }

@@ -7,14 +7,16 @@
     if (document.hidden) return;
     try {
       const aberto = await Banco.situacao();
+      // sem link, o botão fica com a faixa "EM BREVE"
       const [texto, link] = aberto.fotos ? ['CLIQUE AQUI PARA VER AS FOTOS', aberto.fotos]
-        : aberto.inscricoes ? ['FAÇA SUA INSCRIÇÃO', 'inscricao.html' + (Banco.teste ? '?teste' : '')] : ['INSCRIÇÕES FECHADAS', ''];
-      if (botao.textContent !== texto) botao.textContent = texto;
+        : Banco.encerradas() ? ['FOTOS DO REBANHÃO', '']
+          : ['FAÇA SUA INSCRIÇÃO', aberto.inscricoes ? 'inscricao.html' + (Banco.teste ? '?teste' : '') : ''];
+      botao.querySelector('.rotulo').textContent = texto;
+      botao.querySelector('.em-breve').hidden = Boolean(link);
       if (link) botao.setAttribute('href', link); else botao.removeAttribute('href');
       if (aberto.fotos) { botao.target = '_blank'; botao.rel = 'noopener'; } else botao.removeAttribute('target');
       document.querySelector('a.botao-pedido').hidden = !aberto.camisetas;
       document.querySelector('button.botao-pedido').hidden = aberto.camisetas;
-      document.querySelector('.em-breve').hidden = aberto.camisetas;
     } catch (erro) { console.error(erro); }
   }
   conferir();

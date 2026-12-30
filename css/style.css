@@ -81,7 +81,6 @@ section, .rodape { position: relative; }
   text-align: center;
   transition: background-color .15s, scale .16s var(--saida);
 }
-.botao-inscricao:not([href]) { background: rgb(253 238 238 / 16%); text-decoration: none; }
 
 .tema {
   display: flex;
@@ -121,8 +120,11 @@ section, .rodape { position: relative; }
   letter-spacing: -.04em;
 }
 
+/* sem link (inscrições fechadas ou fotos ainda sem link): igual ao da camiseta */
+.botao-inscricao:not([href]) { border: 3px solid var(--laranja); background: none; font-weight: 900; letter-spacing: -.04em; text-decoration: none; }
+
 /* ainda fechado: "EM BREVE" numa faixa atravessada no botão */
-.botao-pedido:disabled { position: relative; padding: 18px 40px 58px; border-radius: 28px; white-space: nowrap; color: var(--claro); font-family: inherit; font-size: 20px; cursor: default; transition: box-shadow .3s; }
+.botao-pedido:disabled, .botao-inscricao:not([href]) { position: relative; padding: 18px 40px 58px; border-radius: 28px; white-space: nowrap; color: var(--claro); font-family: inherit; font-size: 20px; cursor: default; transition: box-shadow .3s; }
 .em-breve {
   position: absolute; right: -16px; bottom: 13px; left: -16px;
   display: flex;
@@ -131,6 +133,7 @@ section, .rodape { position: relative; }
   font-size: 15px; letter-spacing: 0; white-space: nowrap;
   transition: rotate .35s var(--saida), scale .35s var(--saida);
 }
+@media (max-width: 359px) { .botao-inscricao:not([href]) { padding-right: 24px; padding-left: 24px; font-size: 18px; } }
 .em-breve > span { flex: none; }
 .em-breve > span::after { content: "|" / ""; margin: 0 .5em; font-weight: 400; }
 
@@ -175,12 +178,18 @@ section, .rodape { position: relative; }
 .rodape h2 { font-size: 12px; font-weight: 500; letter-spacing: .42em; margin-right: -.42em; }
 .logo-goj { width: 120px; }
 .logo-rcc { width: 200px; }
+.redes { display: flex; justify-content: center; gap: 16px; }
+.redes a { display: grid; place-items: center; width: 52px; height: 52px; border: 2px solid var(--laranja); border-radius: 50%; color: var(--claro); transition: background-color .2s, color .2s, scale .16s var(--saida); }
+.redes a:active { scale: .94; }
+.redes svg { width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linejoin: round; }
+.redes .cheio { fill: currentColor; stroke: none; }
 
 @media (hover: hover) {
   .botao-inscricao[href]:hover { background-color: var(--vermelho-escuro); }
+  .redes a:hover { background: var(--laranja); color: var(--preto); }
   a.botao-pedido:hover { background: var(--laranja); color: var(--preto); }
-  .botao-pedido:disabled:hover { box-shadow: 0 0 34px rgb(241 141 7 / 45%); }
-  .botao-pedido:disabled:hover .em-breve { rotate: 2deg; scale: 1.05; }
+  .botao-pedido:disabled:hover, .botao-inscricao:not([href]):hover { box-shadow: 0 0 34px rgb(241 141 7 / 45%); }
+  .botao-pedido:disabled:hover .em-breve, .botao-inscricao:not([href]):hover .em-breve { rotate: 2deg; scale: 1.05; }
 }
 
 /* ---------- Animações ---------- */
@@ -288,7 +297,8 @@ section, .rodape { position: relative; }
   .camiseta h2 { left: 0; right: 0; top: calc(100 * var(--u)); font-size: calc(42 * var(--u)); line-height: 1; width: max-content; margin: 0 auto; }
   .camiseta-foto { left: calc(410 * var(--u)); top: calc(128 * var(--u)); width: calc(546 * var(--u)); max-width: none; margin: 0; }
   .botao-pedido { left: 50%; top: calc(560 * var(--u)); transform: translateX(-50%); padding: calc(12 * var(--u)) calc(36 * var(--u)); font-size: calc(19 * var(--u)); white-space: nowrap; }
-  .botao-pedido:disabled { position: absolute; padding: calc(17 * var(--u)) calc(48 * var(--u)) calc(56 * var(--u)); border-radius: calc(28 * var(--u)); font-size: calc(21 * var(--u)); }
+  .botao-inscricao:not([href]) { height: auto; line-height: 1.25; }
+  .botao-pedido:disabled, .botao-inscricao:not([href]) { position: absolute; padding: calc(17 * var(--u)) calc(48 * var(--u)) calc(56 * var(--u)); border-radius: calc(28 * var(--u)); font-size: calc(21 * var(--u)); }
   .em-breve { right: calc(-18 * var(--u)); bottom: calc(13 * var(--u)); left: calc(-18 * var(--u)); font-size: calc(15 * var(--u)); }
 
   .sobre { height: calc(1017 * var(--u)); padding: 0; }
@@ -314,6 +324,7 @@ section, .rodape { position: relative; }
   .rodape { display: block; height: calc(683 * var(--u)); padding: 0; }
   .rodape h2 { left: 0; right: 0; top: calc(321 * var(--u)); margin: 0; font-size: calc(10.4 * var(--u)); line-height: 1; text-align: center; text-indent: .42em; }
   .logo-goj { left: calc(500 * var(--u)); top: calc(383 * var(--u)); width: calc(134 * var(--u)); }
+  .redes { left: 0; right: 0; top: calc(572 * var(--u)); }
   .logo-rcc { left: calc(684 * var(--u)); top: calc(366 * var(--u)); width: calc(184 * var(--u)); }
 }
 

@@ -26,17 +26,22 @@ window.Banco = (function () {
     return resposta.ok ? (await resposta.json()).fields || {} : {};
   }
 
-  // O que o administrador deixou no site e quantas vagas do 1º lote já saíram: { inscricoes, camisetas, fotos, pix, centavos (de uma camiseta), usadas }.
+  // As inscrições fecham sozinhas no sábado do retiro, às 8h30. A mesma hora está nas regras do banco.
+  const ENCERRA = Date.parse('2027-02-06T08:30:00-03:00');
+  const encerradas = () => Date.now() >= ENCERRA;
+
+  // O que o administrador deixou no site e quantas vagas do 1º lote já saíram: { inscricoes, camisetas, fotos, pix, centavos (de uma camiseta), promo (valor de 2 inscrições, ou 0), usadas }.
   // Sem registro, está fechado.
   async function situacao() {
     const [campos, vagas] = await Promise.all([ler('config/site'), ler('vagas/lote1')]);
     const fotos = campos.fotos?.stringValue || '';
     return {
-      inscricoes: campos.inscricoes?.booleanValue === true,
+      inscricoes: campos.inscricoes?.booleanValue === true && !encerradas(),
       camisetas: campos.camisetas?.booleanValue === true,
       fotos: linkDeFotos(fotos) ? fotos : '',
       pix: { chave: campos.pix_chave?.stringValue || '', nome: campos.pix_nome?.stringValue || '' },
       centavos: Number(campos.camiseta_centavos?.integerValue || 0),
+      promo: campos.promocao?.booleanValue === true ? Number(campos.promo_valor?.integerValue || 0) : 0,
       usadas: Number(vagas.usadas?.integerValue || 0),
     };
   }
@@ -56,16 +61,27 @@ window.Banco = (function () {
     throw Object.assign(new Error(await resposta.text()), { status: resposta.status });
   }
 
-  // deNovo: a resposta do envio anterior se perdeu. Se ele chegou, basta repetir a inscrição, sem gastar outra vaga.
-  async function enviar(tabela, { id, ...dados }, deNovo = false) {
+  function registroNovo(tabela, { id, ...dados }) {
     MARCACOES[tabela].forEach((m) => { dados[m] = false; });
-    const registro = {
+    return {
       update: {
         name: `${base}/${tabela}/${id}`,
         fields: Object.fromEntries(Object.entries(dados).map(([c, v]) => [c, valorDaApi(v)])),
       },
       updateTransforms: [{ fieldPath: 'criado_em', setToServerValue: 'REQUEST_TIME' }],
     };
+  }
+
+  // Promoção: as duas inscrições entram juntas ou nenhuma entra.
+  const enviarDupla = (a, b) => gravar([
+    registroNovo('inscricoes', { ...a, dupla: b.id }),
+    registroNovo('inscricoes', { ...b, dupla: a.id }),
+  ]);
+
+  // deNovo: a resposta do envio anterior se perdeu. Se ele chegou, basta repetir a inscrição, sem gastar outra vaga.
+  async function enviar(tabela, dados, deNovo = false) {
+    const { id } = dados;
+    const registro = registroNovo(tabela, dados);
     if (dados.lote !== 1) return gravar([registro]);
     if (deNovo) {
       try { return await gravar([registro]); } catch (erro) { if (erro.status !== 403) throw erro; }
@@ -77,8 +93,8 @@ window.Banco = (function () {
     }]);
   }
 
-  // arquivo: { tipo, base64 }
-  const enviarComprovante = (tabela, id, { tipo, base64 }) => gravar([
+  // arquivo: { tipo, base64 }. Na promoção, o mesmo comprovante vale para as duas inscrições.
+  const enviarComprovante = (tabela, ids, { tipo, base64 }) => gravar(ids.flatMap((id) => [
     {
       update: { name: `${base}/${COMPROVANTES[tabela]}/${id}`, fields: { tipo: valorDaApi(tipo), arquivo: { bytesValue: base64 } } },
       updateTransforms: [{ fieldPath: 'criado_em', setToServerValue: 'REQUEST_TIME' }],
@@ -87,7 +103,7 @@ window.Banco = (function () {
       update: { name: `${base}/${tabela}/${id}`, fields: { comprovante: valorDaApi(true) } },
       updateMask: { fieldPaths: ['comprovante'] },
     },
-  ]);
+  ]));
 
   // ---- Painel: duas contas do Firebase, iguais nas regras. A quantidade de números diz qual é ----
   const ADMIN = 'admin@example.com';
@@ -216,7 +232,7 @@ window.Banco = (function () {
   }
 
   return {
-    pronto, situacao, enviar, enviarComprovante, comprovante, entrar, sair, temSessao, acompanhar, marcar, apagar, acompanharSituacao, mudarSite, linkDeFotos,
+    pronto, situacao, encerradas, enviar, enviarDupla, enviarComprovante, comprovante, entrar, sair, temSessao, acompanhar, marcar, apagar, acompanharSituacao, mudarSite, linkDeFotos,
     ehAdmin: () => admin,
     quandoPerderAcesso: (f) => { aoPerder = f; },
   };
@@ -228,7 +244,7 @@ if (!Banco.pronto && location.search === '?teste' && !document.querySelector('.p
   Object.assign(Banco, {
     pronto: true,
     teste: true,
-    situacao: async () => ({ inscricoes: true, camisetas: false, fotos: '', centavos: 0, usadas: 37, pix: { chave: 'teste@example.com', nome: 'Teste, não pague' } }),
+    situacao: async () => ({ inscricoes: true, camisetas: false, fotos: '', centavos: 0, promo: 0, usadas: 37, pix: { chave: 'teste@example.com', nome: 'Teste, não pague' } }),
     enviar: async () => {},
     enviarComprovante: async () => {},
   });

@@ -50,6 +50,7 @@
   }
 
   // pedidos de camiseta são sempre no Pix
+  const parDe = (i) => (recebidas.inscricoes || []).find((o) => i.dupla && o.id === i.dupla);
   const textoPagamento = (i) => ('quantidade' in i ? (i.centavos ? `Pix ${Lotes.reais(i.centavos / 100).replace(',00', '')}` : '') : `${i.pagamento === 'pix' ? 'Pix' : 'Dinheiro'} ${Lotes.reais(i.valor).replace(',00', '')}`);
 
   // Para o administrador, o comprovante fica a um toque.
@@ -57,6 +58,12 @@
     const s = document.createElement('span');
     s.textContent = textoPagamento(i);
     if (!textoPagamento(i).startsWith('Pix') || !Banco.ehAdmin()) return s;
+    if (i.dupla) {
+      const promo = document.createElement('small');
+      promo.className = 'da-promo';
+      promo.textContent = 'Promoção';
+      s.append(promo);
+    }
     if (!i.comprovante) {
       const falta = document.createElement('small');
       falta.className = 'sem';
@@ -106,7 +113,7 @@
         ['Pago', (i) => simNao(i.pago), caixa('pago', 'Pago'), 'acao'],
         ['Presente', (i) => simNao(i.presente), caixa('presente', 'Presente'), 'acao'],
         ['Pagamento', textoPagamento, pagamentoNaTela],
-        ['Lote', (i) => (i.lote ? `${i.lote}º lote` : 'No dia'), null, 'so-planilha'],
+        ['Lote', (i) => (i.dupla ? 'Promoção' : i.lote ? `${i.lote}º lote` : 'No dia'), null, 'so-planilha'],
         ['Valor', (i) => i.valor, null, 'so-planilha'],
         ['Comprovante', (i) => simNao(i.comprovante), null, 'so-planilha'],
         ['Restrição alimentar', (i) => i.restricao_alimentar || ''],
@@ -122,6 +129,7 @@
         'Falta pagar': (i) => !i.pago,
         'Comprovante para conferir': (i) => i.comprovante && !i.pago,
         'Pix sem comprovante': (i) => i.pagamento === 'pix' && !i.comprovante && !i.pago,
+        'Promoção': (i) => i.dupla,
         'Dinheiro no dia': (i) => i.pagamento === 'dinheiro',
         'Falta chegar': (i) => !i.presente,
         'Presentes': (i) => i.presente,
@@ -228,6 +236,7 @@
     mostrarFotos();
     mostrarPix();
     mostrarPreco();
+    mostrarPromo();
     semInternet = false;
     mostrarRede();
     limparLista();
@@ -353,7 +362,7 @@
     b.textContent = 'Apagar';
     b.setAttribute('aria-label', 'Apagar ' + linha.nome);
     b.addEventListener('click', () => {
-      if (!confirm(`Apagar o registro de ${linha.nome}? Não dá para desfazer.`)) return;
+      if (!confirm(`Apagar o registro de ${linha.nome}? Não dá para desfazer.${linha.dupla && parDe(linha) ? ` ${parDe(linha).nome}, da mesma promoção, continua na lista.` : ''}`)) return;
       gravar(Banco.apagar(aba, linha), 'Não foi possível apagar. Tente de novo.');
     });
     td.append(b);
@@ -368,7 +377,7 @@
     const baixarArquivo = $('.visor .guardar');
     let endereco = '';
     $('.visor h2').textContent = i.nome;
-    $('.visor-valor').textContent = `${textoPagamento(i)}, ${i.lote ? `${i.lote}º lote` : `${i.quantidade} ${i.quantidade === 1 ? 'camiseta' : 'camisetas'}`}. Confira o valor, a data e quem recebeu.`;
+    $('.visor-valor').textContent = `${textoPagamento(i)}, ${i.dupla ? `promoção${parDe(i) ? `, junto com ${parDe(i).nome}` : ''}. O comprovante é das duas inscrições, no total de ${Lotes.reais(i.valor * 2)}` : i.lote ? `${i.lote}º lote` : `${i.quantidade} ${i.quantidade === 1 ? 'camiseta' : 'camisetas'}`}. Confira o valor, a data e quem recebeu.`;
     corpo.textContent = 'Carregando...';
     baixarArquivo.hidden = true;
     confirmar.hidden = i.pago;
@@ -406,13 +415,26 @@
   }
   $('.visor .fechar').addEventListener('click', () => visor.close());
 
+  function marcarAba() {
+    document.querySelectorAll('[data-aba]').forEach((b) => (b.dataset.aba === aba ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current')));
+  }
+
   function abrir(nova) {
     aba = nova;
+    $('[data-aba=promocao]').hidden = !Banco.ehAdmin();
+    painel.classList.toggle('so-promocao', aba === 'promocao');
+    if (aba === 'promocao') {
+      marcarAba();
+      aviso.textContent = '';
+      $('.titulo').textContent = 'Promoção';
+      mostrarPromo();
+      return;
+    }
     const { titulo, busca, filtros, colunas } = visao();
     painel.classList.toggle('equipe', !Banco.ehAdmin());
     ajustarTela();
     aviso.textContent = '';
-    document.querySelectorAll('[data-aba]').forEach((b) => (b.dataset.aba === aba ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current')));
+    marcarAba();
     $('.titulo').textContent = titulo;
     $('.busca').value = '';
     $('.busca').placeholder = busca;
@@ -487,6 +509,22 @@
     $('.preco input').value = preco ? (preco / 100).toFixed(2).replace('.', ',') : '';
   }
 
+  // Promoção: fica desligada até o administrador ativar.
+  const PROMO_PADRAO = 100;
+  let promoNaTela = null;
+  function mostrarPromo() {
+    $('.promo').hidden = !abertos || !Banco.ehAdmin() || aba !== 'promocao';
+    if (!abertos) { promoNaTela = null; return; }
+    const valor = abertos.promo_valor || PROMO_PADRAO;
+    const ligada = abertos.promocao === true;
+    $('.promo-situacao').classList.toggle('ligada', ligada);
+    $('.promo-situacao span').textContent = `${ligada ? 'Promoção ligada' : 'Promoção desligada'}: 2 inscrições por ${Lotes.reais(valor)}`;
+    $('.promo-situacao button').textContent = ligada ? 'Desligar promoção' : 'Ligar promoção';
+    const feitas = contar(recebidas.inscricoes || [], (i) => i.dupla);
+    $('.promo-feitas').textContent = feitas ? `Inscrições feitas na promoção: ${feitas}. Para ver quais são, use o filtro "Promoção" na aba Inscrições.` : 'Nenhuma inscrição feita na promoção ainda.';
+    if (promoNaTela !== valor) { promoNaTela = valor; $('.promo input').value = valor; }
+  }
+
   // CPF, CNPJ e telefone ficam só com números (e o +55, se tiver). E-mail e chave aleatória ficam como estão.
   function limparChave(texto) {
     const chave = texto.trim();
@@ -498,14 +536,21 @@
     mostrarFotos();
     mostrarPix();
     mostrarPreco();
+    mostrarPromo();
+    if (!ABAS[aba]) return;
     const { situacao, alternar } = ABAS[aba];
-    const aberta = Boolean(abertos?.[aba]);
+    const encerrou = aba === 'inscricoes' && Banco.encerradas();
+    const aberta = Boolean(abertos?.[aba]) && !encerrou;
     $('.situacao').classList.toggle('aberta', aberta);
     $('.situacao span').textContent = abertos ? situacao[aberta ? 0 : 1] : '';
+    if (aba === 'inscricoes' && aberta) $('.situacao span').textContent += '. Fecham sozinhas no sábado, 06/02, às 8h30';
     $('.situacao').hidden = !Banco.ehAdmin();
-    $('.alternar').hidden = !abertos;
+    if (abertos && encerrou) $('.situacao span').textContent = 'Inscrições encerradas desde sábado, 06/02, às 8h30';
+    $('.alternar').hidden = !abertos || encerrou;
     $('.alternar').textContent = alternar[aberta ? 1 : 0];
   }
+
+  setInterval(() => { if (abertos && aba === 'inscricoes') mostrarSituacao(); }, 30000); // para mostrar o fechamento das 8h30
 
   // Vários aparelhos usam o painel ao mesmo tempo: o banco avisa cada mudança na hora.
   function acompanhar(lista) {
@@ -517,6 +562,7 @@
       acabouDeEntrar = false;
       recebidas[lista] = novas;
       if (lista === aba) mostrarLista();
+      mostrarPromo();
     }, (erro) => falhou(lista, erro)).catch((erro) => falhou(lista, erro));
   }
 
@@ -626,6 +672,26 @@
       botao.textContent = 'Pix salvo';
       setTimeout(() => { botao.textContent = 'Salvar Pix'; }, 3000);
     }
+  });
+  $('.promo-situacao button').addEventListener('click', () => {
+    const ligar = abertos.promocao !== true;
+    const valor = abertos.promo_valor || PROMO_PADRAO;
+    aviso.textContent = '';
+    if (ligar && !abertos.pix_chave) { aviso.textContent = 'Antes de ligar a promoção, cadastre a chave Pix na aba Inscrições.'; return; }
+    if (!confirm(ligar ? `Ligar a promoção de 2 inscrições por ${Lotes.reais(valor)}? Ela aparece na inscrição na hora.` : 'Desligar a promoção? Quem já se inscreveu nela continua com o mesmo valor.')) return;
+    gravar(Banco.mudarSite({ promocao: ligar, promo_valor: valor }), 'Não foi possível mudar. Tente de novo.');
+  });
+  $('.promo form').addEventListener('submit', async (evento) => {
+    evento.preventDefault();
+    const texto = $('.promo input').value.replace(/R\$|\s|,00$/g, '');
+    const valor = /^\d{1,4}$/.test(texto) ? Number(texto) : 0;
+    aviso.textContent = '';
+    if (valor < 2 || valor > 1000 || valor % 2) { aviso.textContent = 'Confira o valor: um número par, sem centavos, como 100.'; return; }
+    if (!confirm(`As 2 inscrições juntas vão custar ${Lotes.reais(valor)}. Está certo?`)) return;
+    await gravar(Banco.mudarSite({ promo_valor: valor }), 'Não foi possível salvar o valor. Tente de novo.');
+    if (aviso.textContent) return;
+    $('.promo form button').textContent = 'Valor salvo';
+    setTimeout(() => { $('.promo form button').textContent = 'Salvar valor'; }, 3000);
   });
   $('.preco form').addEventListener('submit', async (evento) => {
     evento.preventDefault();

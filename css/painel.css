@@ -111,6 +111,13 @@
 .ajuste input:read-only { color: var(--apoio); }
 .ajuste label { flex: 1 1 260px; max-width: 420px; font-weight: 600; }
 .ajuste label input { display: block; width: 100%; margin-top: 6px; }
+.so-promocao main > :not(.titulo, .promo, .aviso, .rede) { display: none !important; }
+.promo { flex: 1 1 100%; max-width: 640px; }
+.promo > p { margin-top: 16px; line-height: 1.5; }
+.promo-situacao { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 18px; font-size: 18px; font-weight: 700; }
+.promo-situacao.ligada span { color: var(--laranja); }
+.promo .ajuste { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px; }
+.promo .ajuste button { align-self: flex-end; height: 44px; }
 .pix button, .preco button { align-self: flex-end; height: 44px; }
 .ajuste p { margin-top: 8px; color: var(--apoio); font-size: 14px; line-height: 1.45; }
 
@@ -125,6 +132,18 @@
 .cartoes .topo > img { width: 68px; }
 .cartoes .abas button { padding: 0 8px; font-size: 15px; }
 .cartoes .topo .simples { padding: 0 12px; }
+
+/* o administrador tem três abas: no celular, elas ocupam o lugar do logo */
+@media (max-width: 420px) {
+  .cartoes .abas { gap: 0; }
+  .cartoes .abas button { padding: 0 6px; font-size: 14px; }
+  .cartoes:not(.equipe) .topo > img { display: none; }
+}
+@media (max-width: 359px) {
+  .cartoes:not(.equipe) .abas button { padding: 0 3px; font-size: 13px; }
+  .cartoes:not(.equipe) .topo { padding: 12px 10px; gap: 4px; }
+  .cartoes:not(.equipe) .topo .simples { padding: 0 8px; }
+}
 
 /* só a busca acompanha a rolagem */
 .cartoes main { display: flex; flex-wrap: wrap; gap: 10px; }

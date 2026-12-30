@@ -11,24 +11,32 @@
   <link rel="apple-touch-icon" href="assets/icones/apple-touch-icon.png">
   <link rel="manifest" href="site.webmanifest">
   <link rel="preload" href="assets/fonts/montserrat-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="css/style.css?v=20261230-18">
-  <link rel="stylesheet" href="css/formulario.css?v=20261230-18">
+  <link rel="stylesheet" href="css/style.css?v=20261230-19">
+  <link rel="stylesheet" href="css/formulario.css?v=20261230-19">
 </head>
 <body class="pagina-formulario">
 <header class="lateral">
-  <a class="lateral-logo" href="index.html"><img src="assets/logo-rebanhao.svg?v=20261230-18" width="551" height="248" alt="Rebanhão com Cristo, voltar ao início"></a>
-  <img class="lateral-cordeiro" src="assets/cordeiro.webp?v=20261230-18" width="532" height="1054" alt="">
+  <a class="lateral-logo" href="index.html"><img src="assets/logo-rebanhao.svg?v=20261230-19" width="551" height="248" alt="Rebanhão com Cristo, voltar ao início"></a>
+  <img class="lateral-cordeiro" src="assets/cordeiro.webp?v=20261230-19" width="532" height="1054" alt="">
 </header>
 <main>
-  <form class="formulario" data-tabela="inscricoes" data-fechado="As inscrições estão fechadas no momento." novalidate>
+  <form class="formulario" data-tabela="inscricoes" data-fechado="As inscrições ainda estão fechadas. Em breve elas abrem aqui." data-encerrado="As inscrições para o Rebanhão 2027 estão encerradas." novalidate>
     <a class="voltar" href="index.html">Voltar ao início</a>
     <h1>Faça sua inscrição</h1>
-    <p class="intro">06 e 07 de fevereiro de 2027, no Centro Comunitário da Paróquia Imaculada Conceição, em Dois Vizinhos.</p>
+    <p class="intro">06 e 07 de fevereiro de 2027, no Centro Comunitário da Paróquia Imaculada Conceição, em Dois Vizinhos. Começa às 7h do sábado, dia 06.</p>
 
     <!-- lote atual: vagas, valores e datas ficam em js/lotes.js. A troca é automática, à meia-noite ou quando acabam as vagas -->
     <div class="vagas" role="status">
       <p><strong></strong> <span></span></p>
       <div class="vagas-barra" aria-hidden="true"><i></i></div>
+    </div>
+
+    <!-- só aparecem com a promoção ligada no painel -->
+    <p class="promocao" hidden><b>Promoção no Pix</b> <strong></strong> <span>Preencha os seus dados, escolha a promoção no fim e depois preencha os da 2ª pessoa.</span></p>
+    <div class="dupla" hidden>
+      <strong></strong>
+      <p>Agora preencha os dados da 2ª pessoa. As duas inscrições são enviadas juntas, com um Pix só.</p>
+      <button type="button">Voltar para a 1ª pessoa</button>
     </div>
 
     <div class="campo" data-tipo="nome" data-vazio="Escreva seu nome completo.">
@@ -110,7 +118,8 @@
       <legend>Como você vai pagar?</legend>
       <div class="opcoes">
         <label class="com-pix"><input type="radio" name="pagamento" value="pix"><span><b>Pix</b> <strong></strong> <small></small></span></label>
-        <label><input type="radio" name="pagamento" value="dinheiro"><span><b>Dinheiro</b> <strong></strong> <small>Só no dia do retiro</small></span></label>
+        <label class="com-promo" hidden><input type="radio" name="pagamento" value="promo"><span><b>Promoção no Pix</b> <strong></strong> <small>Um pagamento só para as duas pessoas</small></span></label>
+        <label class="no-dia"><input type="radio" name="pagamento" value="dinheiro"><span><b>Dinheiro</b> <strong></strong> <small>Só no dia do retiro</small></span></label>
       </div>
       <p class="ajuda nota-pix">No Pix, a próxima tela tem a chave e o lugar para anexar o comprovante.</p>
       <p class="erro"></p>
@@ -129,7 +138,7 @@
     <h1 class="falta" hidden>Falta o pagamento</h1>
     <h1 class="pronta">Inscrição recebida, <span class="primeiro-nome"></span>!</h1>
     <div class="pagamentos"></div>
-    <p class="pronta">Esperamos você nos dias 06 e 07 de fevereiro de 2027, no Centro Comunitário da Paróquia Imaculada Conceição, em Dois Vizinhos.</p>
+    <p class="pronta">Esperamos você nos dias 06 e 07 de fevereiro de 2027, no Centro Comunitário da Paróquia Imaculada Conceição, em Dois Vizinhos. Começa às 7h do sábado, dia 06.</p>
     <p class="pronta">Lembre: não haverá alojamento no retiro.</p>
     <button class="botao outra" type="button">INSCREVER OUTRA PESSOA</button>
     <a href="index.html">Voltar ao início</a>
@@ -166,10 +175,10 @@
     </div>
   </template>
 </main>
-<script src="js/config.js?v=20261230-18"></script>
-<script src="js/lotes.js?v=20261230-18"></script>
-<script src="js/banco.js?v=20261230-18"></script>
-<script src="js/formulario.js?v=20261230-18"></script>
-<script src="js/logo.js?v=20261230-18"></script>
+<script src="js/config.js?v=20261230-19"></script>
+<script src="js/lotes.js?v=20261230-19"></script>
+<script src="js/banco.js?v=20261230-19"></script>
+<script src="js/formulario.js?v=20261230-19"></script>
+<script src="js/logo.js?v=20261230-19"></script>
 </body>
 </html>
