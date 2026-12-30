@@ -47,31 +47,31 @@ section, .rodape { position: relative; }
 
 .hero {
   display: flex;
-  flex-direction: column-reverse;
-  overflow: hidden;
-}
-.hero-cordeiro { width: min(74vw, 440px); margin: 40px auto 48px; }
-.hero-texto {
-  display: flex;
   flex-direction: column;
   align-items: center;
-  padding: 56px 24px 0;
+  overflow: hidden;
+  padding: 56px 24px 64px;
   text-align: center;
 }
+/* no celular: logo e data, o cordeiro cortado pelo fim da tela e, só depois de descer, cronômetro e botão */
+.hero-cordeiro { order: 1; width: min(82vw, 460px); margin-top: 40px; }
+.hero > .hero-texto > .cronometro { order: 2; }
+.hero > .hero-texto > .botao-inscricao { order: 3; }
+.hero-texto { display: contents; }
 .hero-texto h1 { width: min(78vw, 420px); }
 .hero-data { margin-top: 24px; color: var(--laranja); font-size: clamp(23px, 6.8vw, 38px); font-weight: 300; letter-spacing: -.05em; }
 .hero-data strong { font-weight: 900; }
 .hero-local { margin-top: 6px; font-size: clamp(10.5px, 3vw, 16px); font-weight: 700; letter-spacing: -.02em; }
-.cronometro { display: flex; gap: clamp(14px, 5vw, 28px); margin-top: 28px; }
+.cronometro { display: flex; gap: clamp(14px, 5vw, 28px); margin-top: 56px; }
 .cronometro div { min-width: 58px; text-align: center; }
 .cronometro strong { display: block; font-size: 34px; font-weight: 800; line-height: 1.1; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
 .cronometro span { font-size: 13px; font-weight: 500; }
 .cronometro.comecou { font-size: 24px; font-weight: 800; }
 .botao-inscricao {
-  margin-top: 28px;
+  margin-top: 40px;
   padding: 16px 28px;
   border-radius: 99px;
-  background: var(--vermelho);
+  background-color: var(--vermelho);
   color: var(--claro);
   font-size: 19px;
   font-weight: 700;
@@ -144,29 +144,39 @@ section, .rodape { position: relative; }
 .playlist-player iframe { display: block; width: 100%; height: 380px; border: 0; border-radius: 12px; }
 .playlist-celular { max-width: 380px; margin: 48px auto 0; mix-blend-mode: lighten; }
 
-footer::before {
-  content: "";
-  display: block;
-  height: 40px;
+.faixa {
+  display: flex;
+  align-items: center;
+  height: 44px;
+  overflow: hidden;
+  color: var(--preto);
+  font-size: 17px;
+  font-weight: 900;
+  letter-spacing: -.01em;
+  white-space: nowrap;
   background: linear-gradient(90deg, var(--vermelho), var(--laranja) 60%, var(--preto));
 }
+.faixa p { flex: none; padding-right: .7em; }
+.faixa span { margin: 0 .35em; font-weight: 400; }
 .rodape { display: flex; flex-direction: column; align-items: center; gap: 36px; padding: 72px 24px 88px; }
 .rodape h2 { font-size: 12px; font-weight: 500; letter-spacing: .42em; margin-right: -.42em; }
 .logo-goj { width: 120px; }
 .logo-rcc { width: 200px; }
 
 @media (hover: hover) {
-  .botao-inscricao[href]:hover { background: var(--vermelho-escuro); }
+  .botao-inscricao[href]:hover { background-color: var(--vermelho-escuro); }
   a.botao-pedido:hover { background: var(--laranja); color: var(--preto); }
 }
 
 /* ---------- Animações ---------- */
 
-/* Abertura: a luz sai do alto da coroa, desce pelos dois lados e revela o cordeiro; depois entram os textos */
-@property --luz { syntax: "<angle>"; inherits: false; initial-value: 180deg; }
-@keyframes acender { from { --luz: 0deg; } }
+/* Abertura: o cordeiro sai devagar do escuro, chegando perto; depois entram os textos */
+@keyframes sair-do-escuro { from { opacity: 0; scale: 1.12; filter: blur(10px); } }
 @keyframes entrar { from { opacity: 0; translate: 0 14px; } }
-@keyframes chamar { from { box-shadow: 0 0 0 0 var(--laranja); } to { box-shadow: 0 0 0 18px transparent; } }
+/* Botão: um reflexo de luz atravessa e descansa */
+@keyframes reflexo { from { background-position: 220% 0; } 28%, to { background-position: -120% 0; } }
+/* Faixa do rodapé */
+@keyframes passar { to { translate: -100%; } }
 
 /* Camisetas: o contorno acende falhando, como lâmpada; os "?" surgem e ficam balançando */
 @keyframes lampada { 0%, 14%, 30% { opacity: 0; } 8%, 22% { opacity: .55; } 100% { opacity: 1; } }
@@ -177,17 +187,25 @@ footer::before {
 .camiseta-foto text { transform-box: fill-box; transform-origin: center; }
 
 @media (prefers-reduced-motion: no-preference) {
-  .hero-cordeiro {
-    -webkit-mask: conic-gradient(from calc(-1 * var(--luz)) at 49% 31%, #000 calc(2 * var(--luz)), transparent 0);
-    mask: conic-gradient(from calc(-1 * var(--luz)) at 49% 31%, #000 calc(2 * var(--luz)), transparent 0);
-    animation: acender 1.5s cubic-bezier(.65, 0, .35, 1) backwards;
+  .hero-cordeiro { animation: sair-do-escuro 2.2s cubic-bezier(.22, .6, .3, 1) backwards; }
+  .hero-texto > * { animation: entrar .7s var(--saida) .9s backwards; }
+  .hero-texto > .hero-data { animation-delay: 1.05s; }
+  .hero-texto > .hero-local { animation-delay: 1.15s; }
+  .hero-texto > .cronometro { animation-delay: 1.3s; }
+  .hero-texto > .botao-inscricao { animation-delay: 1.45s; }
+  .botao-inscricao[href] {
+    background-image: linear-gradient(105deg, transparent 30%, var(--laranja) 50%, transparent 70%);
+    background-size: 60% 100%;
+    background-position: 220% 0;
+    background-repeat: no-repeat;
   }
-  .hero-texto > * { animation: entrar .6s var(--saida) .5s backwards; }
-  .hero-texto > .hero-data { animation-delay: .62s; }
-  .hero-texto > .hero-local { animation-delay: .7s; }
-  .hero-texto > .cronometro { animation-delay: .82s; }
-  .hero-texto > .botao-inscricao { animation-delay: .94s; }
-  .hero-texto > .botao-inscricao[href] { animation: entrar .6s var(--saida) .94s backwards, chamar 1.4s ease-out 2s 3; }
+  .hero-texto > .botao-inscricao[href] { animation: entrar .7s var(--saida) 1.45s backwards, reflexo 4.5s ease-in-out 2.6s infinite; }
+  /* no celular, cronômetro e botão esperam a pessoa descer */
+  .hero-texto > .espera { opacity: 0; animation: none; }
+  .hero-texto > .acesa.acesa { animation-delay: .1s, 1s; }
+
+  .faixa p { animation: passar 14s linear infinite; }
+  .faixa:hover p { animation-play-state: paused; }
 
   .camiseta-foto.espera > * { opacity: 0; }
   .camiseta-foto.acesa image { animation: lampada 1.1s linear backwards; }
@@ -202,16 +220,18 @@ footer::before {
 @media (min-width: 900px) {
   main, footer { container-type: inline-size; }
   section, .rodape { --u: calc(100cqw / 1366); }
-  footer::before { height: calc(100cqw / 1366 * 71); }
+  .faixa { height: calc(100cqw / 1366 * 71); font-size: calc(100cqw / 1366 * 27); }
 
   section > *, .hero-texto > *, .rodape > * { position: absolute; }
 
   .hero {
     display: block;
+    padding: 0;
+    text-align: left;
     height: calc(860 * var(--u));
   }
   .hero-cordeiro { left: calc(736 * var(--u)); top: calc(44 * var(--u)); width: calc(389 * var(--u)); margin: 0; }
-  .hero-texto { inset: 0; display: block; padding: 0; text-align: left; }
+  .hero-texto { inset: 0; display: block; }
   .hero-texto h1 { left: calc(196 * var(--u)); top: calc(170 * var(--u)); width: calc(430 * var(--u)); }
   .hero-texto p { margin: 0; white-space: nowrap; line-height: 1; }
   .hero-data { left: calc(197 * var(--u)); top: calc(406 * var(--u)); font-size: calc(40 * var(--u)); letter-spacing: -.06em; }
@@ -242,7 +262,7 @@ footer::before {
   .botao-pedido { left: 50%; top: calc(560 * var(--u)); transform: translateX(-50%); padding: calc(12 * var(--u)) calc(36 * var(--u)); font-size: calc(19 * var(--u)); white-space: nowrap; }
 
   .sobre { height: calc(1017 * var(--u)); padding: 0; }
-  .sobre h2 { left: calc(508 * var(--u)); top: calc(136 * var(--u)); width: calc(308 * var(--u)); margin: 0; }
+  .sobre h2 { left: calc(529 * var(--u)); top: calc(136 * var(--u)); width: calc(308 * var(--u)); margin: 0; }
   .sobre-texto {
     left: calc(490 * var(--u)); top: calc(334 * var(--u)); width: calc(386 * var(--u)); max-width: none;
     font-size: calc(21.4 * var(--u)); line-height: calc(30 * var(--u)); text-align: justify;

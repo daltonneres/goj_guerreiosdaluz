@@ -19,17 +19,29 @@
   } catch (erro) { console.error(erro); }
 })();
 
-// As camisetas acendem quando aparecem na tela
+// As camisetas acendem quando aparecem na tela; no celular, o cronômetro e o botão também
 (function () {
-  const foto = document.querySelector('svg.camiseta-foto');
-  if (!foto || !window.IntersectionObserver) return;
-  foto.classList.add('espera');
-  const olho = new IntersectionObserver(([item]) => {
-    if (!item.isIntersecting) return;
-    olho.disconnect();
-    foto.classList.replace('espera', 'acesa');
-  }, { threshold: .4 });
-  olho.observe(foto);
+  if (!window.IntersectionObserver) return;
+  const olho = new IntersectionObserver((itens) => itens.forEach(({ isIntersecting, target }) => {
+    if (!isIntersecting) return;
+    olho.unobserve(target);
+    target.classList.replace('espera', 'acesa');
+  }), { threshold: .4 });
+  const celular = matchMedia('(max-width: 899.98px)').matches;
+  document.querySelectorAll('svg.camiseta-foto' + (celular ? ', .cronometro, .botao-inscricao' : '')).forEach((e) => {
+    e.classList.add('espera');
+    olho.observe(e);
+  });
+})();
+
+// Repete o texto da faixa do rodapé, para ela passar sem buracos
+(function () {
+  const texto = document.querySelector('.faixa p');
+  for (let i = 0; i < 4; i++) {
+    const copia = texto.cloneNode(true);
+    copia.setAttribute('aria-hidden', 'true');
+    texto.parentNode.append(copia);
+  }
 })();
 
 // Troca a imagem da playlist pelo player do Spotify.
