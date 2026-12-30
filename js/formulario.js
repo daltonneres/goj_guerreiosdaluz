@@ -11,36 +11,203 @@
   const textoBotao = botao.textContent;
   const PRIMEIRO_DIA = '2027-02-06';
   let id = novoId();
+  let incerto = null; // pagamento de um envio que ficou sem resposta
 
-  // O navegador lembra só o primeiro nome de quem já enviou, para mostrar o agradecimento na volta.
-  const MEMORIA = 'rebanhao-2027-' + form.dataset.tabela;
-  let enviados = [];
+  // O navegador lembra só o primeiro nome de quem já enviou, para mostrar o agradecimento na volta,
+  // e o código e o valor da inscrição com Pix, para anexar o comprovante depois.
+  const MEMORIA = (Banco.teste ? 'teste-' : '') + 'rebanhao-2027-' + form.dataset.tabela;
+  let enviados = []; // { nome, id, valor, comprovante }
   try {
     const salvos = JSON.parse(localStorage.getItem(MEMORIA));
-    if (Array.isArray(salvos)) enviados = salvos.map(String);
+    if (Array.isArray(salvos)) enviados = salvos.filter((e) => typeof e?.nome === 'string');
   } catch { /* navegador sem memória: segue sem lembrar */ }
 
   function fechar() {
     form.classList.add('fechado');
     botao.disabled = true;
     aviso.textContent = form.dataset.fechado;
-    sucesso.querySelector('button').hidden = true;
+    sucesso.querySelector('.outra').hidden = true;
+  }
+
+  const lembrar = () => { try { localStorage.setItem(MEMORIA, JSON.stringify(enviados)); } catch { /* sem memória */ } };
+
+  // ---- Lote e valores ----
+  const pagamento = form.querySelector('.pagamento');
+  let usadas = 0;
+
+  function mostrarValores() {
+    if (!pagamento) return;
+    const lote = Lotes.atual(usadas);
+    const comPix = pagamento.querySelector('.com-pix');
+    comPix.hidden = !lote;
+    pagamento.querySelector('.nota-pix').hidden = !lote;
+    if (lote) {
+      comPix.querySelector('strong').textContent = Lotes.reais(lote.valor);
+      comPix.querySelector('small').textContent = `${lote.numero}º lote`;
+    } else comPix.querySelector('input').checked = false;
+    pagamento.querySelector('label:not(.com-pix) strong').textContent = Lotes.reais(Lotes.NO_DIA);
   }
 
   // Sem resposta do banco, o formulário continua aberto: quem decide é o envio.
   async function conferirAberto() {
     try {
-      if (!(await Banco.situacao())[form.dataset.tabela]) fechar();
+      const agora = await Banco.situacao();
+      usadas = Math.min(agora.usadas, Lotes.VAGAS);
+      contarVagas();
+      mostrarValores();
+      if (!agora[form.dataset.tabela]) fechar();
     } catch (erro) { console.error(erro); }
   }
 
   function mostrarSucesso() {
-    sucesso.querySelector('.primeiro-nome').textContent = enviados[enviados.length - 1];
+    sucesso.querySelector('.primeiro-nome').textContent = enviados[enviados.length - 1].nome;
     const feitas = sucesso.querySelector('.feitas');
     feitas.hidden = enviados.length < 2;
-    feitas.querySelector('strong').textContent = enviados.join(', ');
+    feitas.querySelector('strong').textContent = enviados.map((e) => e.nome).join(', ');
+    sucesso.querySelector('.pagamentos')?.replaceChildren(...enviados.filter((e) => e.valor).reverse().map(blocoDePagamento));
     form.hidden = true;
     sucesso.hidden = false;
+  }
+
+  // ---- Contagem das vagas do 1º lote: o número desce até o que o banco disse ----
+  const vagas = form.querySelector('.vagas');
+  const parado = matchMedia('(prefers-reduced-motion: reduce)');
+  let contadas = 0;
+  let contando = false;
+
+  function pintarVagas() {
+    const lote = Lotes.atual(usadas);
+    const primeiro = lote?.numero === 1 || (lote?.numero === 2 && contadas < usadas);
+    const restam = Lotes.VAGAS - contadas;
+    vagas.querySelector('strong').textContent = primeiro ? restam : 'R$ ' + (lote ? lote.valor : Lotes.NO_DIA);
+    vagas.querySelector('span').textContent = primeiro ? `${restam === 1 ? 'última vaga' : 'vagas'} do 1º lote, por R$ 50 no Pix`
+      : lote ? `${lote.numero}º lote no Pix, até ${lote.ate}` : 'em dinheiro, no dia do retiro';
+    vagas.querySelector('.vagas-barra').hidden = !primeiro;
+    vagas.querySelector('i').style.transform = `scaleX(${restam / Lotes.VAGAS})`;
+  }
+
+  async function contarVagas() {
+    if (!vagas || contando) return;
+    if (!contadas && Lotes.atual(usadas)?.numero !== 1) contadas = usadas; // chegou depois do 1º lote
+    contando = true;
+    while (contadas !== usadas) {
+      const falta = Math.abs(usadas - contadas);
+      contadas = parado.matches || document.hidden ? usadas : contadas + Math.sign(usadas - contadas);
+      pintarVagas();
+      await new Promise((r) => setTimeout(r, falta < 12 ? 150 - falta * 9 : 26)); // desacelera no fim
+    }
+    contando = false;
+    pintarVagas();
+  }
+
+  function blocoDePagamento(inscricao) {
+    const { id: codigo, nome, valor, pix } = inscricao;
+    if (!pix) {
+      const p = document.createElement('p');
+      p.className = 'no-dia';
+      p.textContent = `${nome}: leve ${Lotes.reais(valor)} em dinheiro no dia do retiro.`;
+      return p;
+    }
+    const bloco = document.querySelector('#modelo-pix').content.firstElementChild.cloneNode(true);
+    const $ = (s) => bloco.querySelector(s);
+    const pixCopiaECola = Lotes.pix(valor);
+    const recado = $('.aviso');
+    $('h2').textContent = `Pix de ${Lotes.reais(valor)}, inscrição de ${nome}`;
+    if (pixCopiaECola) {
+      $('.recebedor').textContent = `Quem recebe: ${CONFIG.pix.nome}`;
+      desenharQR($('.qr'), pixCopiaECola);
+      $('.copiar').addEventListener('click', async () => {
+        try {
+          await navigator.clipboard.writeText(pixCopiaECola);
+          $('.copiar').textContent = 'CÓDIGO COPIADO';
+          setTimeout(() => { $('.copiar').textContent = 'COPIAR CÓDIGO PIX'; }, 3000);
+        } catch { prompt('Copie o código Pix:', pixCopiaECola); }
+      });
+    } else {
+      $('.qr').remove();
+      $('.copiar').remove();
+      $('.recebedor').textContent = 'A chave Pix ainda não está no site. Fale com a equipe.';
+    }
+
+    const arquivo = $('input[type=file]');
+    function mostrar() {
+      $('.falta-pagar').hidden = inscricao.comprovante;
+      $('.recebido').textContent = inscricao.comprovante ? 'Comprovante recebido. A equipe vai conferir o pagamento.' : '';
+      $('.anexar span').textContent = inscricao.comprovante ? 'Trocar comprovante' : 'Anexar comprovante';
+    }
+    arquivo.addEventListener('change', async () => {
+      if (!arquivo.files[0]) return;
+      recado.textContent = '';
+      arquivo.disabled = true;
+      $('.anexar span').textContent = 'Enviando...';
+      try {
+        await Banco.enviarComprovante(codigo, await prepararArquivo(arquivo.files[0]));
+        inscricao.comprovante = true;
+        lembrar();
+      } catch (erro) {
+        console.error(erro);
+        recado.textContent = erro.paraPessoa || (erro.status === 403
+          ? 'O comprovante não foi aceito. Se a equipe já confirmou seu pagamento, está tudo certo. Se não, fale com a equipe.'
+          : 'Não foi possível enviar. Confira a internet e tente de novo.');
+      } finally {
+        arquivo.disabled = false;
+        arquivo.value = '';
+        mostrar();
+      }
+    });
+    mostrar();
+    return bloco;
+  }
+
+  function desenharQR(lugar, texto) {
+    const desenhar = () => {
+      const qr = qrcode(0, 'M');
+      qr.addData(texto);
+      qr.make();
+      lugar.innerHTML = qr.createSvgTag({ cellSize: 4, margin: 12, scalable: true });
+    };
+    if (window.qrcode) { desenhar(); return; }
+    const s = document.createElement('script');
+    s.src = 'js/qrcode.js';
+    s.onload = desenhar;
+    s.onerror = () => lugar.remove(); // sobra o botão de copiar
+    document.head.append(s);
+  }
+
+  // Foto vira JPEG menor, para caber no banco. PDF vai como está.
+  async function prepararArquivo(arquivo) {
+    const recusar = (texto) => { throw Object.assign(new Error(texto), { paraPessoa: texto }); };
+    const LIMITE = 900000;
+    let pronto = arquivo;
+    if (arquivo.type === 'application/pdf') {
+      if (arquivo.size > LIMITE) recusar('Esse PDF é grande demais. Envie um print do comprovante.');
+    } else {
+      const foto = new Image();
+      foto.src = URL.createObjectURL(arquivo);
+      try { await foto.decode(); } catch { recusar('Não deu para abrir esse arquivo. Envie um print ou o PDF do comprovante.'); }
+      let lado = 1600;
+      do {
+        const escala = Math.min(1, lado / Math.max(foto.naturalWidth, foto.naturalHeight));
+        const tela = document.createElement('canvas');
+        tela.width = Math.max(1, Math.round(foto.naturalWidth * escala));
+        tela.height = Math.max(1, Math.round(foto.naturalHeight * escala));
+        const pincel = tela.getContext('2d');
+        pincel.fillStyle = '#fff';
+        pincel.fillRect(0, 0, tela.width, tela.height);
+        pincel.drawImage(foto, 0, 0, tela.width, tela.height);
+        pronto = await new Promise((r) => tela.toBlob(r, 'image/jpeg', 0.8));
+        lado *= 0.75;
+      } while (pronto && pronto.size > LIMITE / 2 && lado > 500);
+      URL.revokeObjectURL(foto.src);
+      if (!pronto) recusar('Não deu para abrir esse arquivo. Envie um print ou o PDF do comprovante.');
+    }
+    const base64 = await new Promise((certo, errado) => {
+      const leitor = new FileReader();
+      leitor.onload = () => certo(leitor.result.split(',')[1]);
+      leitor.onerror = () => errado(leitor.error);
+      leitor.readAsDataURL(pronto);
+    });
+    return { tipo: pronto.type, base64 };
   }
 
   function novoId() {
@@ -166,13 +333,26 @@
       return;
     }
 
+    if (pagamento) {
+      const lote = Lotes.atual(usadas);
+      const pix = dados.pagamento === 'pix' && lote;
+      Object.assign(dados, pix ? { valor: lote.valor, lote: lote.numero } : { pagamento: 'dinheiro', valor: Lotes.NO_DIA, lote: 0 });
+    }
+    const loteDoEnvio = dados.lote;
+
     botao.disabled = true;
     botao.textContent = 'ENVIANDO...';
     try {
       // "site" é uma isca invisível: só robôs preenchem
-      if (!form.elements.site.value) await Banco.enviar(form.dataset.tabela, dados);
-      enviados.push(dados.nome.split(' ')[0]);
-      try { localStorage.setItem(MEMORIA, JSON.stringify(enviados)); } catch { /* sem memória */ }
+      if (!form.elements.site.value) {
+        // a internet caiu no envio anterior: se ele chegou, vale o preço daquela hora
+        const repetir = incerto?.pagamento === dados.pagamento;
+        if (repetir) Object.assign(dados, incerto);
+        await Banco.enviar(form.dataset.tabela, dados, repetir);
+      }
+      incerto = null;
+      enviados.push({ nome: dados.nome.split(' ')[0], ...(pagamento && { id, valor: dados.valor, pix: dados.pagamento === 'pix' }) });
+      lembrar();
       mostrarSucesso();
       sucesso.focus();
       window.scrollTo(0, 0);
@@ -181,14 +361,22 @@
       aviso.textContent = erro.status
         ? 'Não foi possível enviar. Confira as respostas e tente de novo. Se continuar, fale com a equipe.'
         : 'Sem conexão com a internet. Suas respostas continuam aqui: tente enviar de novo.';
-      if (erro.status === 403) await conferirAberto(); // fechou enquanto a pessoa preenchia
+      if (!erro.status && pagamento) incerto = { pagamento: dados.pagamento, valor: dados.valor, lote: dados.lote };
+      if (erro.status) incerto = null;
+      if (erro.status === 403) { // fechou ou mudou de lote enquanto a pessoa preenchia
+        await conferirAberto();
+        const novo = Lotes.atual(usadas);
+        if (loteDoEnvio && novo?.numero !== loteDoEnvio && !form.classList.contains('fechado')) {
+          aviso.textContent = `O ${loteDoEnvio}º lote acabou agora. ${novo ? `O Pix passou para ${Lotes.reais(novo.valor)}.` : 'O pagamento agora é em dinheiro, no dia.'} Confira e envie de novo.`;
+        }
+      }
     } finally {
       botao.disabled = form.classList.contains('fechado');
       botao.textContent = textoBotao;
     }
   });
 
-  sucesso.querySelector('button').addEventListener('click', () => {
+  sucesso.querySelector('.outra').addEventListener('click', () => {
     form.reset();
     id = novoId();
     atualizarCondicionais();
@@ -197,8 +385,12 @@
     form.querySelector('input').focus();
   });
 
-  if (Banco.pronto) conferirAberto();
-  else {
+  mostrarValores();
+  if (vagas) pintarVagas();
+  if (Banco.pronto) {
+    conferirAberto();
+    if (pagamento) setInterval(() => { if (!document.hidden && !form.hidden) conferirAberto(); }, 15000);
+  } else {
     // banco ainda não conectado: dá para ver as perguntas, mas não enviar
     botao.disabled = true;
     aviso.textContent = form.dataset.fechado;

@@ -11,19 +11,25 @@
   <link rel="apple-touch-icon" href="assets/icones/apple-touch-icon.png">
   <link rel="manifest" href="site.webmanifest">
   <link rel="preload" href="assets/fonts/montserrat-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="css/style.css?v=20261230-1">
-  <link rel="stylesheet" href="css/formulario.css?v=20261230-1">
+  <link rel="stylesheet" href="css/style.css?v=20261230-3">
+  <link rel="stylesheet" href="css/formulario.css?v=20261230-3">
 </head>
 <body class="pagina-formulario">
 <header class="lateral">
-  <a class="lateral-logo" href="index.html"><img src="assets/logo-rebanhao.svg?v=20261230-1" width="551" height="248" alt="Rebanhão com Cristo, voltar ao início"></a>
-  <img class="lateral-cordeiro" src="assets/cordeiro.webp?v=20261230-1" width="532" height="1054" alt="">
+  <a class="lateral-logo" href="index.html"><img src="assets/logo-rebanhao.svg?v=20261230-3" width="551" height="248" alt="Rebanhão com Cristo, voltar ao início"></a>
+  <img class="lateral-cordeiro" src="assets/cordeiro.webp?v=20261230-3" width="532" height="1054" alt="">
 </header>
 <main>
   <form class="formulario" data-tabela="inscricoes" data-fechado="As inscrições estão fechadas no momento." novalidate>
     <a class="voltar" href="index.html">Voltar ao início</a>
     <h1>Faça sua inscrição</h1>
     <p class="intro">06 e 07 de fevereiro de 2027, no Centro Comunitário da Paróquia Imaculada Conceição, em Dois Vizinhos.</p>
+
+    <!-- lote atual: vagas, valores e datas ficam em js/lotes.js. A troca é automática, à meia-noite ou quando acabam as vagas -->
+    <div class="vagas" role="status">
+      <p><strong></strong> <span></span></p>
+      <div class="vagas-barra" aria-hidden="true"><i></i></div>
+    </div>
 
     <div class="campo" data-tipo="nome" data-vazio="Escreva seu nome completo.">
       <label for="nome">Nome completo</label>
@@ -99,6 +105,16 @@
 
     <div class="isca" aria-hidden="true"><label>Site <input name="site" tabindex="-1" autocomplete="off"></label></div>
 
+    <fieldset class="campo pagamento" data-tipo="opcao" data-vazio="Escolha como vai pagar.">
+      <legend>Como você vai pagar?</legend>
+      <div class="opcoes">
+        <label class="com-pix"><input type="radio" name="pagamento" value="pix"><span><b>Pix</b> <strong></strong> <small></small></span></label>
+        <label><input type="radio" name="pagamento" value="dinheiro"><span><b>Dinheiro</b> <strong></strong> <small>Só no dia do retiro</small></span></label>
+      </div>
+      <p class="ajuda nota-pix">O código Pix aparece depois que você enviar a inscrição.</p>
+      <p class="erro"></p>
+    </fieldset>
+
     <div class="termos">
       <h2>Seus dados e sua imagem</h2>
       <p>A RCC Palmas-Francisco Beltrão e o Grupo de Oração Jovem Guerreiros da Luz atuam de acordo com a Lei Geral de Proteção de Dados (LGPD), Lei nº 13.709/2018. Dessa forma, seus dados estarão seguros e não serão divulgados ou compartilhados. Eles são usados só pela equipe do Rebanhão, para organizar o retiro.</p>
@@ -111,15 +127,33 @@
 
   <div class="sucesso" tabindex="-1" hidden>
     <h1>Inscrição recebida, <span class="primeiro-nome"></span>!</h1>
+    <div class="pagamentos"></div>
     <p>Esperamos você nos dias 06 e 07 de fevereiro de 2027, no Centro Comunitário da Paróquia Imaculada Conceição, em Dois Vizinhos.</p>
     <p>Lembre: não haverá alojamento no retiro.</p>
     <p class="feitas" hidden>Inscrições feitas neste aparelho: <strong></strong></p>
-    <button class="botao" type="button">INSCREVER OUTRA PESSOA</button>
+    <button class="botao outra" type="button">INSCREVER OUTRA PESSOA</button>
     <a href="index.html">Voltar ao início</a>
   </div>
+  <!-- um destes para cada inscrição com Pix feita neste aparelho -->
+  <template id="modelo-pix">
+    <div class="pagar">
+      <h2></h2>
+      <div class="falta-pagar">
+        <p class="passo">1. Pague pelo aplicativo do seu banco, com o QR code ou com o código.</p>
+        <div class="qr" role="img" aria-label="QR code do Pix"></div>
+        <button class="botao copiar" type="button">COPIAR CÓDIGO PIX</button>
+        <p class="recebedor"></p>
+        <p class="passo">2. Anexe o comprovante. Pode ser depois: é só abrir esta página de novo neste aparelho.</p>
+      </div>
+      <p class="recebido" role="status"></p>
+      <label class="anexar"><input type="file" accept="image/*,application/pdf"><span>Anexar comprovante</span></label>
+      <p class="aviso" role="alert"></p>
+    </div>
+  </template>
 </main>
-<script src="js/config.js?v=20261230-1"></script>
-<script src="js/banco.js?v=20261230-1"></script>
-<script src="js/formulario.js?v=20261230-1"></script>
+<script src="js/config.js?v=20261230-3"></script>
+<script src="js/lotes.js?v=20261230-3"></script>
+<script src="js/banco.js?v=20261230-3"></script>
+<script src="js/formulario.js?v=20261230-3"></script>
 </body>
 </html>

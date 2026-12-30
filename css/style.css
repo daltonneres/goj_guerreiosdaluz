@@ -101,6 +101,8 @@ section, .rodape { position: relative; }
 .tema cite { display: block; color: var(--laranja); width: max-content; margin: 14px 0 0 1em; font-size: 12px; font-style: normal; letter-spacing: .4em; }
 
 
+.demonstracao { grid-column: 1 / -1; padding: 10px 24px; background: var(--laranja); color: var(--preto); font-size: 15px; font-weight: 600; text-align: center; }
+
 .camiseta { padding: 72px 24px; text-align: center; }
 .camiseta h2 { display: inline-block; font-size: clamp(30px, 9vw, 52px); font-weight: 900; letter-spacing: -.05em; }
 .camiseta-foto { display: block; width: 100%; max-width: 560px; margin: 8px auto 16px; mix-blend-mode: lighten; }

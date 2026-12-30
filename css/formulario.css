@@ -75,6 +75,35 @@ h1 { font-size: clamp(30px, 8vw, 44px); font-weight: 900; line-height: 1.08; let
 .botao:not(:disabled):active { scale: .97; }
 .botao:disabled { background: rgb(253 238 238 / 22%); color: var(--apoio); cursor: default; }
 button:focus-visible { outline: 3px solid var(--claro); outline-offset: 3px; }
+.vagas { margin: -8px 0 36px; }
+.vagas p { display: flex; align-items: center; gap: 14px; }
+.vagas strong { color: var(--laranja); font-size: 52px; font-weight: 900; line-height: 1; letter-spacing: -.05em; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.vagas span { font-size: 17px; font-weight: 600; line-height: 1.35; }
+.vagas-barra { height: 8px; margin-top: 14px; overflow: hidden; border-radius: 99px; background: rgb(253 238 238 / 15%); }
+.vagas-barra i { display: block; height: 100%; border-radius: inherit; background: var(--laranja); transform-origin: left; transition: transform .3s; }
+
+.pagamento .opcoes label { flex-basis: 200px; }
+.pagamento .opcoes span { place-items: start; align-content: center; gap: 2px; min-height: 104px; padding: 12px 16px; }
+.pagamento b { font-size: 15px; }
+.pagamento strong { font-size: 24px; font-weight: 800; }
+.pagamento small { color: var(--apoio); font-size: 14px; font-weight: 500; }
+.pagamento input:checked + span small { color: inherit; }
+.nota-pix { margin: 10px 0 0; }
+
+.pagar { margin: 28px 0; padding: 24px 0; border: solid var(--linha); border-width: 1px 0; }
+.pagar + .pagar { margin-top: -29px; }
+.pagar h2 { font-size: 22px; line-height: 1.25; }
+.qr { width: min(240px, 100%); margin: 16px 0 0; overflow: hidden; border-radius: 10px; }
+.qr svg { display: block; width: 100%; height: auto; }
+.sucesso .pagar .copiar { margin: 18px 0 0; }
+.sucesso .pagar .recebedor { margin-top: 10px; color: var(--apoio); font-size: 15px; }
+.sucesso .recebido:not(:empty) { color: var(--laranja); font-weight: 600; }
+.sucesso .recebido:empty, .sucesso .pagar .aviso:empty { display: none; }
+.anexar { position: relative; display: block; margin-top: 16px; cursor: pointer; }
+.anexar input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+.anexar span { display: grid; place-items: center; min-height: 58px; border: 2px solid var(--laranja); border-radius: 99px; font-size: 18px; font-weight: 700; }
+.anexar input:focus-visible + span { outline: 3px solid var(--claro); outline-offset: 3px; }
+.sucesso .no-dia { padding: 16px 0; font-weight: 600; }
 .termos { margin: 8px 0 28px; padding-top: 24px; border-top: 1px solid var(--linha); }
 .termos h2 { font-size: 17px; font-weight: 700; }
 .termos p { margin-top: 10px; color: var(--apoio); font-size: 15px; line-height: 1.55; }

@@ -5,7 +5,7 @@ window.Banco = (function () {
 
   // ---- Site público: envia direto pela API do Firestore, sem baixar a biblioteca do Firebase ----
   const API = 'https://firestore.googleapis.com/v1';
-  const MARCACOES = { inscricoes: ['pago', 'presente'], camisetas: ['pago', 'entregue'] };
+  const MARCACOES = { inscricoes: ['pago', 'presente', 'comprovante'], camisetas: ['pago', 'entregue'] };
 
   function valorDaApi(v) {
     if (typeof v === 'boolean') return { booleanValue: v };
@@ -19,36 +19,72 @@ window.Banco = (function () {
   // Só links do Google viram botão na página inicial (as regras conferem o mesmo).
   const linkDeFotos = (link) => /^https:\/\/(drive\.google\.com|photos\.google\.com|photos\.app\.goo\.gl)\/[^\s]+$/.test(link);
 
-  // O que o administrador deixou no site: { inscricoes, camisetas, fotos }. Sem registro, está fechado.
-  async function situacao() {
-    const resposta = await fetch(`${API}/${base}/config/site?${chave}`, { cache: 'no-store' });
+  async function ler(documento) {
+    const resposta = await fetch(`${API}/${base}/${documento}?${chave}`, { cache: 'no-store' });
     if (!resposta.ok && resposta.status !== 404) throw Object.assign(new Error(await resposta.text()), { status: resposta.status });
-    const campos = resposta.ok ? (await resposta.json()).fields || {} : {};
+    return resposta.ok ? (await resposta.json()).fields || {} : {};
+  }
+
+  // O que o administrador deixou no site e quantas vagas do 1º lote já saíram: { inscricoes, camisetas, fotos, usadas }.
+  // Sem registro, está fechado.
+  async function situacao() {
+    const [campos, vagas] = await Promise.all([ler('config/site'), ler('vagas/lote1')]);
     const fotos = campos.fotos?.stringValue || '';
     return {
       inscricoes: campos.inscricoes?.booleanValue === true,
       camisetas: campos.camisetas?.booleanValue === true,
       fotos: linkDeFotos(fotos) ? fotos : '',
+      usadas: Number(vagas.usadas?.integerValue || 0),
     };
   }
 
-  async function enviar(tabela, { id, ...dados }) {
-    MARCACOES[tabela].forEach((m) => { dados[m] = false; });
+  // Grava tudo ou nada. Se duas pessoas gravarem no mesmo instante, tenta de novo sozinho.
+  async function gravar(writes, tentativas = 4) {
     const resposta = await fetch(`${API}/${base}:commit?${chave}`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        writes: [{
-          update: {
-            name: `${base}/${tabela}/${id}`,
-            fields: Object.fromEntries(Object.entries(dados).map(([c, v]) => [c, valorDaApi(v)])),
-          },
-          updateTransforms: [{ fieldPath: 'criado_em', setToServerValue: 'REQUEST_TIME' }],
-        }],
-      }),
+      body: JSON.stringify({ writes }),
     });
-    if (!resposta.ok) throw Object.assign(new Error(await resposta.text()), { status: resposta.status });
+    if (resposta.ok) return;
+    if (resposta.status === 409 && tentativas > 1) {
+      await new Promise((r) => setTimeout(r, 200 + Math.random() * 600));
+      return gravar(writes, tentativas - 1);
+    }
+    throw Object.assign(new Error(await resposta.text()), { status: resposta.status });
   }
+
+  // deNovo: a resposta do envio anterior se perdeu. Se ele chegou, basta repetir a inscrição, sem gastar outra vaga.
+  async function enviar(tabela, { id, ...dados }, deNovo = false) {
+    MARCACOES[tabela].forEach((m) => { dados[m] = false; });
+    const registro = {
+      update: {
+        name: `${base}/${tabela}/${id}`,
+        fields: Object.fromEntries(Object.entries(dados).map(([c, v]) => [c, valorDaApi(v)])),
+      },
+      updateTransforms: [{ fieldPath: 'criado_em', setToServerValue: 'REQUEST_TIME' }],
+    };
+    if (dados.lote !== 1) return gravar([registro]);
+    if (deNovo) {
+      try { return await gravar([registro]); } catch (erro) { if (erro.status !== 403) throw erro; }
+    }
+    return gravar([registro, {
+      update: { name: `${base}/vagas/lote1`, fields: { ultima: valorDaApi(id) } },
+      updateMask: { fieldPaths: ['ultima'] },
+      updateTransforms: [{ fieldPath: 'usadas', increment: { integerValue: '1' } }],
+    }]);
+  }
+
+  // arquivo: { tipo, base64 }
+  const enviarComprovante = (id, { tipo, base64 }) => gravar([
+    {
+      update: { name: `${base}/comprovantes/${id}`, fields: { tipo: valorDaApi(tipo), arquivo: { bytesValue: base64 } } },
+      updateTransforms: [{ fieldPath: 'criado_em', setToServerValue: 'REQUEST_TIME' }],
+    },
+    {
+      update: { name: `${base}/inscricoes/${id}`, fields: { comprovante: valorDaApi(true) } },
+      updateMask: { fieldPaths: ['comprovante'] },
+    },
+  ]);
 
   // ---- Painel: duas contas do Firebase, iguais nas regras. A quantidade de números diz qual é ----
   const ADMIN = 'admin@example.com';
@@ -156,14 +192,46 @@ window.Banco = (function () {
     await f.updateDoc(f.doc(f.db, lista, id), { [campo]: valor });
   }
 
-  async function apagar(lista, id) {
+  // Apagar uma inscrição leva junto o comprovante e, se o 1º lote ainda não esgotou, devolve a vaga.
+  async function apagar(lista, { id, lote }) {
     const f = await carregar();
-    await f.deleteDoc(f.doc(f.db, lista, id));
+    const tudo = f.writeBatch(f.db);
+    tudo.delete(f.doc(f.db, lista, id));
+    if (lista === 'inscricoes') tudo.delete(f.doc(f.db, 'comprovantes', id));
+    if (lote === 1) {
+      const vagas = f.doc(f.db, 'vagas', 'lote1');
+      const usadas = (await f.getDoc(vagas)).data()?.usadas || 0;
+      if (usadas > 0 && usadas < Lotes.VAGAS) tudo.update(vagas, { usadas: f.increment(-1) });
+    }
+    await tudo.commit();
+  }
+
+  async function comprovante({ id }) {
+    const f = await carregar();
+    const d = (await f.getDoc(f.doc(f.db, 'comprovantes', id))).data();
+    return d ? new Blob([d.arquivo.toUint8Array()], { type: d.tipo }) : null;
   }
 
   return {
-    pronto, situacao, enviar, entrar, sair, temSessao, acompanhar, marcar, apagar, acompanharSituacao, mudarSite, linkDeFotos,
+    pronto, situacao, enviar, enviarComprovante, comprovante, entrar, sair, temSessao, acompanhar, marcar, apagar, acompanharSituacao, mudarSite, linkDeFotos,
     ehAdmin: () => admin,
     quandoPerderAcesso: (f) => { aoPerder = f; },
   };
 })();
+
+// Teste sem banco: abra index.html?teste ou inscricao.html?teste. Mostra tudo funcionando e não envia nada.
+// Quando o Firebase for configurado, isto não faz mais nada.
+if (!Banco.pronto && location.search === '?teste' && !document.querySelector('.painel')) {
+  Object.assign(Banco, {
+    pronto: true,
+    teste: true,
+    situacao: async () => ({ inscricoes: true, camisetas: false, fotos: '', usadas: 37 }),
+    enviar: async () => {},
+    enviarComprovante: async () => {},
+  });
+  CONFIG.pix = { chave: 'teste@example.com', nome: 'TESTE NAO PAGUE', cidade: 'TESTE' };
+  const faixa = document.createElement('p');
+  faixa.className = 'demonstracao';
+  faixa.textContent = 'Teste: nada é enviado e o Pix é de mentira.';
+  document.body.prepend(faixa);
+}

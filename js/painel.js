@@ -49,6 +49,30 @@
     };
   }
 
+  const textoPagamento = (i) => `${i.pagamento === 'pix' ? 'Pix' : 'Dinheiro'} ${Lotes.reais(i.valor).replace(',00', '')}`;
+
+  // Para o administrador, o comprovante fica a um toque.
+  function pagamentoNaTela(i) {
+    const s = document.createElement('span');
+    s.textContent = textoPagamento(i);
+    if (i.pagamento !== 'pix' || !Banco.ehAdmin()) return s;
+    if (!i.comprovante) {
+      const falta = document.createElement('small');
+      falta.className = 'sem';
+      falta.textContent = 'Sem comprovante';
+      s.append(falta);
+      return s;
+    }
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'ver-comprovante';
+    b.textContent = 'Ver comprovante';
+    b.setAttribute('aria-label', 'Ver comprovante de ' + i.nome);
+    b.addEventListener('click', () => verComprovante(i));
+    s.append(b);
+    return s;
+  }
+
   function nomeComIdade(i) {
     const caixaNome = document.createElement('span');
     caixaNome.textContent = i.nome;
@@ -66,7 +90,7 @@
   const ABAS = {
     inscricoes: {
       equipe: {
-        colunas: ['Nome', 'Pago', 'Presente', 'Restrição alimentar', 'Idade'],
+        colunas: ['Nome', 'Pago', 'Presente', 'Pagamento', 'Restrição alimentar', 'Idade'],
         filtros: ['Todas as inscrições', 'Falta pagar', 'Falta chegar', 'Presentes', 'Menores de 18 anos', 'Com restrição alimentar'],
       },
       titulo: 'Inscrições',
@@ -80,6 +104,10 @@
         ['Responsável', (i) => fone(i.telefone_responsavel), (i) => linkFone(i.telefone_responsavel), 'numero'],
         ['Pago', (i) => simNao(i.pago), caixa('pago', 'Pago'), 'acao'],
         ['Presente', (i) => simNao(i.presente), caixa('presente', 'Presente'), 'acao'],
+        ['Pagamento', textoPagamento, pagamentoNaTela],
+        ['Lote', (i) => (i.lote ? `${i.lote}º lote` : 'No dia'), null, 'so-planilha'],
+        ['Valor', (i) => i.valor, null, 'so-planilha'],
+        ['Comprovante', (i) => simNao(i.comprovante), null, 'so-planilha'],
         ['Restrição alimentar', (i) => i.restricao_alimentar || ''],
         ['Idade', (i) => idade(i.data_nascimento), null, 'numero extra'],
         ['Nascimento', (i) => dataBR(i.data_nascimento), null, 'numero extra'],
@@ -91,6 +119,9 @@
       filtros: {
         'Todas as inscrições': () => true,
         'Falta pagar': (i) => !i.pago,
+        'Comprovante para conferir': (i) => i.comprovante && !i.pago,
+        'Pix sem comprovante': (i) => i.pagamento === 'pix' && !i.comprovante && !i.pago,
+        'Dinheiro no dia': (i) => i.pagamento === 'dinheiro',
         'Falta chegar': (i) => !i.presente,
         'Presentes': (i) => i.presente,
         'Menores de 18 anos': (i) => idade(i.data_nascimento) < 18,
@@ -102,6 +133,8 @@
       totais: (l) => [
         ['inscrições', l.length],
         ['pagos', contar(l, (i) => i.pago)],
+        ['reais recebidos', l.filter((i) => i.pago).reduce((t, i) => t + i.valor, 0).toLocaleString('pt-BR')],
+        ['comprovantes para conferir', contar(l, (i) => i.comprovante && !i.pago)],
         ['presentes', contar(l, (i) => i.presente)],
         ['feminino', contar(l, (i) => i.sexo === 'feminino')],
         ['masculino', contar(l, (i) => i.sexo === 'masculino')],
@@ -183,6 +216,7 @@
     semInternet = false;
     mostrarRede();
     limparLista();
+    if ($('.visor').open) $('.visor').close();
     painel.hidden = true;
     login.hidden = false;
     avisoLogin.textContent = texto;
@@ -305,11 +339,56 @@
     b.setAttribute('aria-label', 'Apagar ' + linha.nome);
     b.addEventListener('click', () => {
       if (!confirm(`Apagar o registro de ${linha.nome}? Não dá para desfazer.`)) return;
-      gravar(Banco.apagar(aba, linha.id), 'Não foi possível apagar. Tente de novo.');
+      gravar(Banco.apagar(aba, linha), 'Não foi possível apagar. Tente de novo.');
     });
     td.append(b);
     return tr;
   }
+
+  const visor = $('.visor');
+  async function verComprovante(i) {
+    const corpo = $('.visor-corpo');
+    const confirmar = $('.visor .confirmar');
+    const baixarArquivo = $('.visor .guardar');
+    let endereco = '';
+    $('.visor h2').textContent = i.nome;
+    $('.visor-valor').textContent = `${textoPagamento(i)}, ${i.lote}º lote. Confira o valor, a data e quem recebeu.`;
+    corpo.textContent = 'Carregando...';
+    baixarArquivo.hidden = true;
+    confirmar.hidden = i.pago;
+    confirmar.onclick = () => {
+      gravar(Banco.marcar('inscricoes', i.id, 'pago', true), `Não foi possível salvar "Pago" de ${i.nome}. Tente de novo.`);
+      visor.close();
+    };
+    visor.onclose = () => { URL.revokeObjectURL(endereco); corpo.replaceChildren(); };
+    visor.showModal();
+    try {
+      const arquivo = await Banco.comprovante(i);
+      if (!visor.open || $('.visor h2').textContent !== i.nome) return;
+      if (!arquivo) { corpo.textContent = 'O comprovante não foi encontrado.'; return; }
+      endereco = URL.createObjectURL(arquivo);
+      const pdf = arquivo.type === 'application/pdf';
+      baixarArquivo.href = endereco;
+      baixarArquivo.download = `comprovante-${simplificar(i.nome).replace(/[^a-z0-9]+/g, '-')}.${pdf ? 'pdf' : 'jpg'}`;
+      baixarArquivo.hidden = false;
+      if (pdf) {
+        const a = document.createElement('a');
+        a.href = endereco;
+        a.target = '_blank';
+        a.textContent = 'Abrir o PDF em outra aba';
+        corpo.replaceChildren(a);
+      } else {
+        const foto = new Image();
+        foto.alt = 'Comprovante de ' + i.nome;
+        foto.src = endereco;
+        corpo.replaceChildren(foto);
+      }
+    } catch (erro) {
+      console.error(erro);
+      corpo.textContent = 'Não foi possível carregar. Confira a internet e tente de novo.';
+    }
+  }
+  $('.visor .fechar').addEventListener('click', () => visor.close());
 
   function abrir(nova) {
     aba = nova;

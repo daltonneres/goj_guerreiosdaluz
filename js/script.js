@@ -1,22 +1,25 @@
-// Mostra o que o administrador abriu ou fechou no painel. Sem resposta do banco, a página fica como está.
-(async function () {
+// Mostra o que o administrador abriu ou fechou no painel, e confere de novo a cada 30 segundos.
+// Sem resposta do banco, a página fica como está.
+(function () {
   if (!Banco.pronto) return;
-  try {
-    const aberto = await Banco.situacao();
-    const botao = document.querySelector('.botao-inscricao');
-    if (aberto.fotos) {
-      botao.href = aberto.fotos;
-      botao.target = '_blank';
-      botao.rel = 'noopener';
-      botao.textContent = 'CLIQUE AQUI PARA VER AS FOTOS';
-    } else if (!aberto.inscricoes) {
-      botao.removeAttribute('href');
-      botao.textContent = 'INSCRIÇÕES FECHADAS';
-    }
-    document.querySelector('a.botao-pedido').hidden = !aberto.camisetas;
-    document.querySelector('button.botao-pedido').hidden = aberto.camisetas;
-    document.querySelector('.em-breve').hidden = aberto.camisetas;
-  } catch (erro) { console.error(erro); }
+  const botao = document.querySelector('.botao-inscricao');
+  async function conferir() {
+    if (document.hidden) return;
+    try {
+      const aberto = await Banco.situacao();
+      const [texto, link] = aberto.fotos ? ['CLIQUE AQUI PARA VER AS FOTOS', aberto.fotos]
+        : aberto.inscricoes ? ['FAÇA SUA INSCRIÇÃO', 'inscricao.html' + (Banco.teste ? '?teste' : '')] : ['INSCRIÇÕES FECHADAS', ''];
+      if (botao.textContent !== texto) botao.textContent = texto;
+      if (link) botao.setAttribute('href', link); else botao.removeAttribute('href');
+      if (aberto.fotos) { botao.target = '_blank'; botao.rel = 'noopener'; } else botao.removeAttribute('target');
+      document.querySelector('a.botao-pedido').hidden = !aberto.camisetas;
+      document.querySelector('button.botao-pedido').hidden = aberto.camisetas;
+      document.querySelector('.em-breve').hidden = aberto.camisetas;
+    } catch (erro) { console.error(erro); }
+  }
+  conferir();
+  setInterval(conferir, 30000);
+  document.addEventListener('visibilitychange', conferir);
 })();
 
 // As camisetas acendem quando aparecem na tela; no celular, o cronômetro e o botão também
