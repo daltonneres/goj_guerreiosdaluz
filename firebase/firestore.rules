@@ -98,11 +98,12 @@ service cloud.firestore {
     }
 
     function pedidoValido(d) {
-      return d.keys().hasAll(['nome', 'telefone', 'tamanho', 'pago', 'entregue', 'criado_em'])
-        && d.keys().hasOnly(['nome', 'telefone', 'tamanho', 'pago', 'entregue', 'criado_em'])
+      return d.keys().hasAll(['nome', 'telefone', 'tamanho', 'quantidade', 'pago', 'entregue', 'criado_em'])
+        && d.keys().hasOnly(['nome', 'telefone', 'tamanho', 'quantidade', 'pago', 'entregue', 'criado_em'])
         && texto(d.nome, 5, 120)
         && telefone(d.telefone)
         && d.tamanho in ['PP', 'P', 'M', 'G', 'GG', 'XG']
+        && d.quantidade is int && d.quantidade >= 1 && d.quantidade <= 999
         && d.pago == false
         && d.entregue == false
         && d.criado_em == request.time;

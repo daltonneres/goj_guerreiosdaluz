@@ -1,6 +1,6 @@
 // Serve para inscricao.html e camiseta.html. As perguntas ficam no HTML:
 //   name="..."            campo no banco
-//   data-tipo="..."       telefone | data | sim-nao (como conferir e converter)
+//   data-tipo="..."       telefone | data | sim-nao | numero (como conferir e converter)
 //   data-quando="..."     só aparece se: "menor" ou "campo=valor"
 //   data-so-na-tela       não vai para o banco
 (function () {
@@ -89,6 +89,8 @@
     if (tipo === 'nome' && (valor.length < 5 || !valor.includes(' '))) return 'Escreva o nome e o sobrenome.';
     if (tipo === 'telefone' && !/^[1-9]\d{9,10}$/.test(digitos(valor))) return 'Confira o telefone: DDD e número, como (46) 99999-0000.';
     if (tipo === 'data' && !lerData(valor)) return 'Confira a data: dia, mês e ano, como 25/03/2008.';
+    // 999 é só para barrar erro de digitação
+    if (tipo === 'numero' && !(/^\d{1,3}$/.test(valor) && +valor >= 1)) return 'Confira a quantidade: um número a partir de 1.';
     if (tipo === 'texto' && valor.length < 2) return campo.dataset.vazio;
     return '';
   }
@@ -98,6 +100,7 @@
       case 'telefone': return digitos(valor);
       case 'data': return lerData(valor);
       case 'sim-nao': return valor === 'sim';
+      case 'numero': return Number(valor);
       default: return valor;
     }
   }

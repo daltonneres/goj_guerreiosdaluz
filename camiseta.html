@@ -39,7 +39,6 @@
 
     <fieldset class="campo" data-tipo="opcao" data-vazio="Escolha o tamanho.">
       <legend>Tamanho</legend>
-      <p class="ajuda">Cada pedido é de uma camiseta. Para mais de uma, faça outro pedido depois de enviar este.</p>
       <div class="opcoes">
         <label><input type="radio" name="tamanho" value="PP"><span>PP</span></label>
         <label><input type="radio" name="tamanho" value="P"><span>P</span></label>
@@ -50,6 +49,13 @@
       </div>
       <p class="erro"></p>
     </fieldset>
+
+    <div class="campo" data-tipo="numero" data-vazio="Escolha a quantidade.">
+      <label for="quantidade">Quantidade</label>
+      <p class="ajuda">Para tamanhos diferentes, faça um pedido para cada.</p>
+      <input id="quantidade" name="quantidade" type="number" inputmode="numeric" min="1" value="1">
+      <p class="erro"></p>
+    </div>
 
     <div class="isca" aria-hidden="true"><label>Site <input name="site" tabindex="-1" autocomplete="off"></label></div>
 

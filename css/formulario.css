@@ -2,9 +2,6 @@
 
 .lateral {
   padding: 28px 24px 20px;
-  background:
-    linear-gradient(transparent, var(--preto)),
-    url("../assets/cortina.webp") 55% 0 / cover;
 }
 .lateral-logo { display: block; width: 180px; margin: 0 auto; }
 .lateral-cordeiro { display: none; }
@@ -33,6 +30,7 @@ h1 { font-size: clamp(30px, 8vw, 44px); font-weight: 900; line-height: 1.08; let
 }
 .campo > input::placeholder { color: rgb(253 238 238 / 60%); }
 .campo > input:focus, .busca:focus, .filtro:focus, .login input:focus { outline: none; border-color: var(--laranja); }
+.campo > input[type=number] { width: 120px; }
 
 .opcoes { display: flex; flex-wrap: wrap; gap: 10px; }
 .opcoes label { position: relative; flex: 1 1 88px; cursor: pointer; }
@@ -72,10 +70,15 @@ h1 { font-size: clamp(30px, 8vw, 44px); font-weight: 900; line-height: 1.08; let
   color: var(--claro);
   font: 800 19px "Montserrat", Arial, sans-serif;
   cursor: pointer;
-  transition: background-color .15s;
+  transition: background-color .15s, scale .16s var(--saida);
 }
+.botao:not(:disabled):active { scale: .97; }
 .botao:disabled { background: rgb(253 238 238 / 22%); color: var(--apoio); cursor: default; }
 button:focus-visible { outline: 3px solid var(--claro); outline-offset: 3px; }
+.termos { margin: 8px 0 28px; padding-top: 24px; border-top: 1px solid var(--linha); }
+.termos h2 { font-size: 17px; font-weight: 700; }
+.termos p { margin-top: 10px; color: var(--apoio); font-size: 15px; line-height: 1.55; }
+.so-leitor { position: absolute; width: 1px; height: 1px; margin: 0 !important; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .privacidade { margin-top: 16px; color: var(--apoio); font-size: 14px; line-height: 1.5; text-align: center; }
 
 .sucesso { outline: none; }
@@ -99,10 +102,7 @@ button:focus-visible { outline: 3px solid var(--claro); outline-offset: 3px; }
     justify-content: center;
     gap: 4vh;
     height: 100vh;
-    background:
-      radial-gradient(60% 55% at 50% 55%, var(--preto) 50%, transparent),
-      linear-gradient(90deg, transparent 60%, var(--preto)),
-      url("../assets/cortina.webp") 100% 0 / cover;
+    border-right: 1px solid rgb(253 238 238 / 14%);
   }
   .lateral-logo { width: 260px; margin: 0; }
   .lateral-cordeiro { display: block; width: auto; height: 56vh; }

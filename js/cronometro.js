@@ -10,6 +10,17 @@
     return div;
   });
 
+  // O número que muda desce no lugar do anterior
+  const parado = matchMedia('(prefers-reduced-motion: reduce)');
+  function trocar(alvo, texto) {
+    if (alvo.textContent === texto) return;
+    const primeira = !alvo.textContent;
+    alvo.textContent = texto;
+    if (primeira || parado.matches) return;
+    alvo.animate([{ opacity: 0, transform: 'translateY(-30%)' }, { opacity: 1, transform: 'none' }],
+      { duration: 220, easing: 'cubic-bezier(.23, 1, .32, 1)' });
+  }
+
   function atualizar() {
     const agora = Date.now();
     if (agora >= fim) { caixa.hidden = true; return; }
@@ -24,7 +35,7 @@
     partes.forEach(([plural, singular, tamanho], i) => {
       const n = Math.floor(resto / tamanho);
       resto %= tamanho;
-      blocos[i].firstChild.textContent = String(n).padStart(2, '0');
+      trocar(blocos[i].firstChild, String(n).padStart(2, '0'));
       blocos[i].lastChild.textContent = n === 1 ? singular : plural;
     });
     if (!blocos[0].isConnected) caixa.replaceChildren(...blocos);

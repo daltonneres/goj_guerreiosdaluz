@@ -72,6 +72,8 @@
 .linhas .lista { margin-top: 6px; border-top: 1px solid rgb(253 238 238 / 22%); }
 .linhas .lista tr { display: grid; grid-template-columns: max(180px, 20%) 130px 136px minmax(0, 1fr) 90px; column-gap: 14px; align-items: center; min-height: 62px; padding: 7px 12px; border-bottom: 1px solid rgb(253 238 238 / 22%); }
 .linhas.equipe .lista tr { grid-template-columns: max(180px, 20%) 130px 136px minmax(0, 1fr); }
+.linhas.pedidos .lista tr { grid-template-columns: max(180px, 20%) 130px 136px 70px minmax(0, 1fr) 60px; }
+.linhas.pedidos.equipe .lista tr { grid-template-columns: max(180px, 20%) 130px 136px 70px minmax(0, 1fr); }
 .linhas.completa .lista tr { grid-template-columns: 20% 130px 136px minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.2fr) 80px; }
 .linhas .lista tbody tr:hover { background: var(--campo); }
 .painel.linhas .lista td { grid-row: 1; grid-column: 4; min-width: 0; padding: 0; border: 0; overflow-wrap: anywhere; }
@@ -81,7 +83,8 @@
 .painel.linhas .lista .fim { grid-column: -2; text-align: right; }
 .linhas .lista td:empty, .linhas .lista tr:not(.aberta) .extra { display: none; }
 .linhas .lista td:not(:first-child, .acao, .fim)::before { content: attr(data-coluna); display: block; color: var(--apoio); font-size: 12px; font-weight: 500; }
-.linhas .lista [data-coluna="Tamanho"] { font-weight: 700; }
+.linhas .lista [data-coluna="Tamanho"], .linhas .lista [data-coluna="Quantidade"] { font-weight: 700; }
+.painel.linhas .lista [data-coluna="Quantidade"] { grid-column: 5; }
 .painel.completa .lista [data-coluna="Responsável"] { grid-column: 5; }
 .painel.completa .lista [data-coluna="Restrição alimentar"] { grid-column: 6; }
 .painel.completa .lista td.extra { grid-row: 2; padding: 10px 0 6px; font-size: 15px; font-weight: 500; }

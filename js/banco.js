@@ -9,6 +9,7 @@ window.Banco = (function () {
 
   function valorDaApi(v) {
     if (typeof v === 'boolean') return { booleanValue: v };
+    if (typeof v === 'number') return { integerValue: String(v) };
     return { stringValue: v };
   }
 

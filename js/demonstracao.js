@@ -16,8 +16,8 @@
       pessoa('Elisa Exemplo', 'feminino', '2004-01-17', 'Francisco Beltrão', { ja_participou: false }),
     ],
     camisetas: [
-      { nome: 'Ana Exemplo', telefone: '46900000000', tamanho: 'M', pago: true, entregue: false },
-      { nome: 'Bruno Exemplo', telefone: '46900000000', tamanho: 'G', pago: false, entregue: false },
+      { nome: 'Ana Exemplo', telefone: '46900000000', tamanho: 'M', quantidade: 1, pago: true, entregue: false },
+      { nome: 'Bruno Exemplo', telefone: '46900000000', tamanho: 'G', quantidade: 3, pago: false, entregue: false },
     ],
   };
   for (const [nome, linhas] of Object.entries(listas)) {

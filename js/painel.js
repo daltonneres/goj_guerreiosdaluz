@@ -14,6 +14,7 @@
   const fone = (d) => (d ? `(${d.slice(0, 2)}) ${d.slice(2, -4)}-${d.slice(-4)}` : '');
   const simplificar = (t) => String(t ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
   const idade = (nasc) => PRIMEIRO_DIA.slice(0, 4) - nasc.slice(0, 4) - (nasc.slice(5) > PRIMEIRO_DIA.slice(5) ? 1 : 0);
+  const somar = (l) => l.reduce((t, p) => t + p.quantidade, 0);
   const contar = (l, f) => l.filter(f).length;
 
   function linkFone(numero) {
@@ -111,7 +112,7 @@
       repetida: (i) => simplificar(i.nome) + i.data_nascimento,
     },
     camisetas: {
-      equipe: { colunas: ['Nome', 'Tamanho', 'Pago', 'Entregue'] },
+      equipe: { colunas: ['Nome', 'Tamanho', 'Quantidade', 'Pago', 'Entregue'] },
       titulo: 'Camisetas',
       situacao: ['Pedidos de camiseta abertos', 'Pedidos de camiseta fechados'],
       alternar: ['Abrir pedidos', 'Fechar pedidos'],
@@ -121,6 +122,7 @@
         ['Nome', (p) => p.nome],
         ['Telefone', (p) => fone(p.telefone), null, 'so-planilha'],
         ['Tamanho', (p) => p.tamanho],
+        ['Quantidade', (p) => p.quantidade],
         ['Pago', (p) => simNao(p.pago), caixa('pago', 'Pago'), 'acao'],
         ['Entregue', (p) => simNao(p.entregue), caixa('entregue', 'Entregue'), 'acao'],
         ['Enviado em', (p) => quando(p.criado_em), null, 'so-planilha'],
@@ -132,9 +134,9 @@
         ...Object.fromEntries(TAMANHOS.map((t) => ['Tamanho ' + t, (p) => p.tamanho === t])),
       },
       totais: (l) => [
-        ['camisetas', l.length],
-        ['pagas', contar(l, (p) => p.pago)],
-        ...TAMANHOS.map((t) => ['tamanho ' + t, contar(l, (p) => p.tamanho === t)]),
+        ['camisetas', somar(l)],
+        ['pagas', somar(l.filter((p) => p.pago))],
+        ...TAMANHOS.map((t) => ['tamanho ' + t, somar(l.filter((p) => p.tamanho === t))]),
       ],
     },
   };
@@ -347,9 +349,10 @@
   // Celular: cartões. Computador: uma pessoa por linha; a lista completa precisa de mais largura.
   function ajustarTela() {
     const completa = Banco.ehAdmin() && aba === 'inscricoes';
-    const estreita = window.innerWidth < (completa ? 1240 : 700);
+    const estreita = window.innerWidth < (completa ? 1240 : 800);
     painel.classList.toggle('cartoes', estreita);
     painel.classList.toggle('linhas', !estreita);
+    painel.classList.toggle('pedidos', !estreita && aba === 'camisetas');
     painel.classList.toggle('completa', !estreita && completa);
   }
   window.addEventListener('resize', ajustarTela);

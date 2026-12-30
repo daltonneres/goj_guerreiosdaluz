@@ -19,6 +19,19 @@
   } catch (erro) { console.error(erro); }
 })();
 
+// As camisetas acendem quando aparecem na tela
+(function () {
+  const foto = document.querySelector('svg.camiseta-foto');
+  if (!foto || !window.IntersectionObserver) return;
+  foto.classList.add('espera');
+  const olho = new IntersectionObserver(([item]) => {
+    if (!item.isIntersecting) return;
+    olho.disconnect();
+    foto.classList.replace('espera', 'acesa');
+  }, { threshold: .4 });
+  olho.observe(foto);
+})();
+
 // Troca a imagem da playlist pelo player do Spotify.
 // Basta colar o link da playlist no atributo data-playlist do index.html.
 // Sem link (ou com link inválido), a imagem continua aparecendo.
