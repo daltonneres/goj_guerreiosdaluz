@@ -1,0 +1,139 @@
+// Regras do banco do Rebanhão com Cristo 2027 (Firebase)
+//
+// COMO LIGAR O BANCO (https://console.firebase.google.com, plano gratuito Spark)
+//
+// 1. Crie um projeto. O Google Analytics não é necessário.
+// 2. Authentication > Vamos começar > E-mail/senha > Ativar (só a primeira opção).
+// 3. Authentication > Usuários > Adicionar usuário. Crie os dois:
+//      equipe:         painel@example.com   senha de 6 números
+//      administrador:  admin@example.com    senha de 7 números (também apaga registros e abre e fecha inscrições e pedidos)
+//    Os e-mails não precisam existir de verdade, mas têm que ser iguais aos destas regras.
+//    O painel sabe quem está entrando pela quantidade de números.
+//    NÃO escreva as senhas em nenhum arquivo, porque eles vão para o GitHub.
+// 4. Authentication > Configurações > Ações do usuário: desmarque a criação e a exclusão de contas.
+// 5. Firestore Database > Criar banco de dados: edição Standard, local southamerica-east1 (São Paulo),
+//    modo de produção.
+// 6. Firestore Database > Regras: apague o que estiver lá, cole este arquivo inteiro e clique em Publicar.
+// 7. Configurações do projeto > Seus apps > Web (</>): registre o app e copie os valores do
+//    firebaseConfig para js/config.js. Esses valores podem ficar públicos: quem protege os dados são
+//    estas regras.
+// 8. Antes de divulgar: Authentication > Configurações > Domínios autorizados: inclua o domínio do site.
+//
+// 9. Entre no painel como administrador e abra as inscrições. Elas começam fechadas.
+//
+// PARA TROCAR UMA SENHA: apague o usuário e crie de novo com o mesmo e-mail e a senha nova.
+// Os aparelhos que estavam dentro perdem o acesso em até 1 hora.
+
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Quem entrou no painel com a senha, há menos de 12 horas.
+    function entrouComo(emails) {
+      return request.auth != null
+        && request.auth.token.email in emails
+        && request.time < timestamp.value(request.auth.token.auth_time * 1000) + duration.value(12, 'h');
+    }
+
+    function administrador() {
+      return entrouComo(['admin@example.com']);
+    }
+
+    function daEquipe() {
+      return entrouComo(['painel@example.com', 'admin@example.com']);
+    }
+
+    // Enquanto o administrador não abrir pela primeira vez, está fechado.
+    function aberto(lista) {
+      return get(/databases/$(database)/documents/config/site).data.get(lista, false) == true;
+    }
+
+    function texto(valor, minimo, maximo) {
+      return valor is string && valor.size() >= minimo && valor.size() <= maximo;
+    }
+
+    function telefone(valor) {
+      return valor is string && valor.matches('^[0-9]{10,11}$');
+    }
+
+    function codigo(id) {
+      return id.matches('^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$');
+    }
+
+    // O mesmo envio chegando de novo, porque a internet caiu antes da resposta.
+    function reenvio() {
+      return request.resource.data.diff(resource.data).affectedKeys().hasOnly(['criado_em'])
+        && request.resource.data.criado_em == request.time;
+    }
+
+    // A equipe só muda estas marcações, sempre entre sim e não.
+    function marcacao(a, b) {
+      return request.resource.data.diff(resource.data).affectedKeys().hasOnly([a, b])
+        && request.resource.data[a] is bool
+        && request.resource.data[b] is bool;
+    }
+
+    function inscricaoValida(d) {
+      return d.keys().hasAll(['nome', 'sexo', 'data_nascimento', 'telefone', 'cidade', 'ja_participou',
+                              'ciente_sem_alojamento', 'pago', 'presente', 'criado_em'])
+        && d.keys().hasOnly(['nome', 'sexo', 'data_nascimento', 'telefone', 'telefone_responsavel', 'cidade',
+                             'ja_participou', 'restricao_alimentar', 'ciente_sem_alojamento', 'pago', 'presente',
+                             'criado_em'])
+        && texto(d.nome, 5, 120)
+        && d.sexo in ['masculino', 'feminino']
+        && d.data_nascimento is string
+        && d.data_nascimento.matches('^(19[2-9][0-9]|20[0-2][0-9])-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$')
+        && d.data_nascimento <= '2027-02-06'
+        && telefone(d.telefone)
+        // quem ainda não tem 18 anos em 06/02/2027 precisa do telefone do responsável
+        && (d.data_nascimento <= '2009-02-06' || 'telefone_responsavel' in d)
+        && (!('telefone_responsavel' in d) || telefone(d.telefone_responsavel))
+        && texto(d.cidade, 2, 80)
+        && d.ja_participou is bool
+        && (!('restricao_alimentar' in d) || texto(d.restricao_alimentar, 2, 300))
+        && d.ciente_sem_alojamento == true
+        && d.pago == false
+        && d.presente == false
+        && d.criado_em == request.time;
+    }
+
+    function pedidoValido(d) {
+      return d.keys().hasAll(['nome', 'telefone', 'tamanho', 'pago', 'entregue', 'criado_em'])
+        && d.keys().hasOnly(['nome', 'telefone', 'tamanho', 'pago', 'entregue', 'criado_em'])
+        && texto(d.nome, 5, 120)
+        && telefone(d.telefone)
+        && d.tamanho in ['PP', 'P', 'M', 'G', 'GG', 'XG']
+        && d.pago == false
+        && d.entregue == false
+        && d.criado_em == request.time;
+    }
+
+    // Inscrições e pedidos abertos ou fechados, e o link das fotos: o site lê, só o administrador muda.
+    match /config/site {
+      allow get: if true;
+      allow create, update: if administrador()
+        && request.resource.data.keys().hasOnly(['inscricoes', 'camisetas', 'fotos'])
+        && request.resource.data.get('inscricoes', false) is bool
+        && request.resource.data.get('camisetas', false) is bool
+        // link das fotos: vazio ou do Google Drive / Google Fotos
+        && request.resource.data.get('fotos', '') is string
+        && request.resource.data.get('fotos', '').size() <= 500
+        && request.resource.data.get('fotos', '').matches('^$|^https://(drive[.]google[.]com|photos[.]google[.]com|photos[.]app[.]goo[.]gl)/[^ ]+$');
+    }
+
+    // O site público só envia. Ler e marcar é da equipe; apagar, só do administrador.
+    match /inscricoes/{id} {
+      allow create: if codigo(id) && inscricaoValida(request.resource.data) && aberto('inscricoes');
+      allow update: if reenvio() || (daEquipe() && marcacao('pago', 'presente'));
+      allow read: if daEquipe();
+      allow delete: if administrador();
+    }
+
+    match /camisetas/{id} {
+      allow create: if codigo(id) && pedidoValido(request.resource.data) && aberto('camisetas');
+      allow update: if reenvio() || (daEquipe() && marcacao('pago', 'entregue'));
+      allow read: if daEquipe();
+      allow delete: if administrador();
+    }
+  }
+}

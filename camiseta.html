@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Camiseta | Rebanhão com Cristo 2027</title>
+  <meta name="description" content="Peça a camiseta oficial do Rebanhão com Cristo 2027.">
+  <meta name="theme-color" content="#070707">
+  <link rel="icon" href="favicon.ico" sizes="32x32">
+  <link rel="icon" href="assets/icones/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="assets/icones/apple-touch-icon.png">
+  <link rel="manifest" href="site.webmanifest">
+  <link rel="preload" href="assets/fonts/montserrat-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/formulario.css">
+</head>
+<body class="pagina-formulario">
+<header class="lateral">
+  <a class="lateral-logo" href="index.html"><img src="assets/logo-rebanhao.svg" width="551" height="248" alt="Rebanhão com Cristo, voltar ao início"></a>
+  <img class="lateral-cordeiro" src="assets/cordeiro.webp" width="532" height="1054" alt="">
+</header>
+<main>
+  <form class="formulario" data-tabela="camisetas" data-fechado="Os pedidos de camiseta estão fechados no momento." novalidate>
+    <a class="voltar" href="index.html">Voltar ao início</a>
+    <h1>Peça sua camiseta</h1>
+    <p class="intro">Camiseta oficial do Rebanhão com Cristo 2027.</p>
+
+    <div class="campo" data-tipo="nome" data-vazio="Escreva seu nome completo.">
+      <label for="nome">Nome completo</label>
+      <input id="nome" name="nome" autocomplete="name" maxlength="120">
+      <p class="erro"></p>
+    </div>
+
+    <div class="campo" data-tipo="telefone" data-vazio="Escreva seu telefone.">
+      <label for="telefone">Telefone</label>
+      <input id="telefone" name="telefone" type="tel" inputmode="numeric" maxlength="20" placeholder="(46) 99999-0000" autocomplete="tel-national">
+      <p class="erro"></p>
+    </div>
+
+    <fieldset class="campo" data-tipo="opcao" data-vazio="Escolha o tamanho.">
+      <legend>Tamanho</legend>
+      <p class="ajuda">Cada pedido é de uma camiseta. Para mais de uma, faça outro pedido depois de enviar este.</p>
+      <div class="opcoes">
+        <label><input type="radio" name="tamanho" value="PP"><span>PP</span></label>
+        <label><input type="radio" name="tamanho" value="P"><span>P</span></label>
+        <label><input type="radio" name="tamanho" value="M"><span>M</span></label>
+        <label><input type="radio" name="tamanho" value="G"><span>G</span></label>
+        <label><input type="radio" name="tamanho" value="GG"><span>GG</span></label>
+        <label><input type="radio" name="tamanho" value="XG"><span>XG</span></label>
+      </div>
+      <p class="erro"></p>
+    </fieldset>
+
+    <div class="isca" aria-hidden="true"><label>Site <input name="site" tabindex="-1" autocomplete="off"></label></div>
+
+    <p class="aviso" role="alert"></p>
+    <button class="botao" type="submit">ENVIAR PEDIDO</button>
+    <p class="privacidade">Seus dados são usados só pela equipe do Rebanhão, para organizar o retiro.</p>
+  </form>
+
+  <div class="sucesso" tabindex="-1" hidden>
+    <h1>Pedido recebido, <span class="primeiro-nome"></span>!</h1>
+    <p>A equipe vai combinar o pagamento e a entrega pelo telefone que você informou.</p>
+    <p class="feitas" hidden>Pedidos feitos neste aparelho: <strong></strong></p>
+    <button class="botao" type="button">FAZER OUTRO PEDIDO</button>
+    <a href="index.html">Voltar ao início</a>
+  </div>
+</main>
+<script src="js/config.js"></script>
+<script src="js/banco.js"></script>
+<script src="js/formulario.js"></script>
+</body>
+</html>

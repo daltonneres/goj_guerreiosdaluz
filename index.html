@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Rebanhão com Cristo 2027 | Guerreiros da Luz</title>
+  <meta name="description" content="06 e 07 de fevereiro de 2027. Retiro de carnaval para jovens e adolescentes, organizado pelo Grupo de Oração Jovem Guerreiros da Luz, em Dois Vizinhos.">
+  <meta name="theme-color" content="#070707">
+  <link rel="icon" href="favicon.ico" sizes="32x32">
+  <link rel="icon" href="assets/icones/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="assets/icones/apple-touch-icon.png">
+  <link rel="manifest" href="site.webmanifest">
+  <meta property="og:title" content="Rebanhão com Cristo 2027">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="pt_BR">
+  <link rel="preload" href="assets/fonts/montserrat-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<main>
+
+  <!-- 1. ABERTURA: data, local e inscrição -->
+  <section class="hero">
+    <img class="hero-cordeiro" src="assets/cordeiro.webp" width="532" height="1054" alt="" fetchpriority="high">
+    <div class="hero-texto">
+      <h1><img src="assets/logo-rebanhao.svg" width="551" height="248" alt="Rebanhão com Cristo"></h1>
+      <p class="hero-data degrade">06 &amp; 07 DE <strong>FEVEREIRO</strong></p>
+      <p class="hero-local degrade">PARÓQUIA IMACULADA CONCEIÇÃO - DOIS VIZINHOS</p>
+      <!-- CRONÔMETRO: conta até data-inicio. Para usar a hora da abertura, troque 00:00 (ex.: T08:00:00-03:00) -->
+      <div class="cronometro" role="timer" aria-label="Contagem regressiva para o Rebanhão" data-inicio="2027-02-06T00:00:00-03:00" data-fim="2027-02-08T00:00:00-03:00" hidden></div>
+      <a class="botao-inscricao" href="inscricao.html">FAÇA SUA INSCRIÇÃO</a>
+    </div>
+  </section>
+
+  <!-- 2. CAMISETA: o botão de pedido liga sozinho quando o administrador abre os pedidos no painel.
+       Quando o modelo oficial chegar, salve a foto em assets/camiseta.webp e troque o <svg>...</svg> por:
+          <img class="camiseta-foto" src="assets/camiseta.webp" alt="Camiseta oficial do Rebanhão com Cristo 2027"> -->
+  <section class="camiseta">
+    <h2 class="degrade">CAMISETA OFICIAL</h2>
+    <svg class="camiseta-foto" viewBox="0 0 1188 936" role="img" aria-label="Silhueta de duas camisetas com pontos de interrogação: o modelo ainda não foi revelado">
+      <defs><linearGradient id="fogo"><stop stop-color="#f40000"/><stop offset="1" stop-color="#f18d07"/></linearGradient></defs>
+      <image href="assets/camisetas-suspense.webp" width="1188" height="936"/>
+      <text transform="translate(390 540) rotate(-13)">?</text>
+      <text transform="translate(762 560) rotate(9)">?</text>
+    </svg>
+    <a class="botao-pedido" href="camiseta.html" hidden><span class="degrade">FAÇA SEU PEDIDO</span></a>
+    <button class="botao-pedido" type="button" disabled>FAÇA SEU PEDIDO</button>
+    <p class="em-breve">Em breve</p>
+  </section>
+
+  <!-- 3. TEMA: quando o emblema chegar, salve em assets/emblema.png e troque
+       a linha <p class="tema-simbolo">...</p> por: <img class="tema-emblema" src="assets/emblema.png" alt=""> -->
+  <section class="tema">
+    <blockquote>
+      <p class="tema-simbolo" aria-hidden="true">A<br>Ω</p>
+      <div>
+        <p class="tema-frase degrade">“EU SOU O ALFA<br>E O ÔMEGA,<br>O PRINCÍPIO<br>E O FIM”</p>
+        <!-- Referência bíblica: falta confirmar -->
+        <cite class="degrade">APOCALIPSE 21,6</cite>
+      </div>
+    </blockquote>
+  </section>
+
+  <!-- 4. SOBRE O RETIRO -->
+  <section class="sobre">
+    <h2><img src="assets/logo-rebanhao-claro.svg" width="551" height="248" alt="Sobre o Rebanhão com Cristo" loading="lazy"></h2>
+    <div class="sobre-texto">
+      <p>É com imensa alegria que anunciamos que o Rebanhão com Cristo está de volta!</p>
+      <p>O Rebanhão é um retiro de carnaval organizado pelo Grupo de Oração Jovem Guerreiros da Luz e destinado a jovens e adolescentes, em 2027 estamos chegando à nossa 14ª edição.</p>
+      <p>O nosso retiro de carnaval será realizado nos dias 06 e 07 de fevereiro de 2027 no Centro Comunitário da Igreja Matriz da Paróquia Imaculada Conceição em Dois Vizinhos.</p>
+    </div>
+  </section>
+
+  <!-- 5. PLAYLIST: para trocar, mude o link do Spotify em data-playlist -->
+  <section class="playlist">
+    <h2>PLAYLIST OFICIAL</h2>
+    <p class="playlist-frase">COM AS MÚSICAS QUE MARCARAM A <strong>HISTÓRIA DO GUERREIROS DA LUZ.</strong></p>
+    <p class="playlist-selo">MAIS DE 12H DE MÚSICAS!</p>
+    <div class="playlist-player" data-playlist="https://open.spotify.com/playlist/35Y7xBTKI39yjpzJyZrbEd">
+      <img src="assets/playlist-spotify.webp" width="564" height="331" loading="lazy"
+           alt="Playlist Firelist Guerreiros da Luz no Spotify. Primeiras músicas: Chamado Irresistível, Fogo Subterrâneo e Reaviva.">
+    </div>
+    <img class="playlist-celular" src="assets/playlist-celular.webp" width="793" height="1335" alt="" loading="lazy">
+  </section>
+
+</main>
+
+<!-- 6. RODAPÉ -->
+<footer>
+  <div class="rodape">
+    <h2>REALIZAÇÃO</h2>
+    <!-- O logo leva ao painel da equipe -->
+    <a class="logo-goj" href="painel/index.html"><img src="assets/logo-guerreiros-da-luz.svg" width="185" height="185" alt="Grupo de Oração Jovem Guerreiros da Luz: painel da equipe" loading="lazy"></a>
+    <img class="logo-rcc" src="assets/logo-rcc.webp" width="418" height="344" alt="Renovação Carismática Católica, Diocese de Palmas-Francisco Beltrão" loading="lazy">
+  </div>
+</footer>
+
+<script src="js/cronometro.js" defer></script>
+<script src="js/config.js" defer></script>
+<script src="js/banco.js" defer></script>
+<script src="js/script.js" defer></script>
+</body>
+</html>
