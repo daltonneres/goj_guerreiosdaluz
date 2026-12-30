@@ -93,17 +93,24 @@ button:focus-visible { outline: 3px solid var(--claro); outline-offset: 3px; }
 .pagar { margin: 28px 0; padding: 24px 0; border: solid var(--linha); border-width: 1px 0; }
 .pagar + .pagar { margin-top: -29px; }
 .pagar h2 { font-size: 22px; line-height: 1.25; }
-.qr { width: min(240px, 100%); margin: 16px 0 0; overflow: hidden; border-radius: 10px; }
-.qr svg { display: block; width: 100%; height: auto; }
+.dados-pix { margin-top: 16px; }
+.dados-pix div { padding: 12px 0; border-top: 1px solid rgb(253 238 238 / 22%); }
+.dados-pix dt { color: var(--apoio); font-size: 14px; }
+.dados-pix dd { margin-top: 2px; font-size: 19px; font-weight: 700; overflow-wrap: anywhere; user-select: all; }
 .sucesso .pagar .copiar { margin: 18px 0 0; }
-.sucesso .pagar .recebedor { margin-top: 10px; color: var(--apoio); font-size: 15px; }
+.sucesso .pagar .lembrete { margin-top: 10px; padding-left: 12px; border-left: 3px solid var(--laranja); font-size: 16px; font-weight: 600; }
 .sucesso .recebido:not(:empty) { color: var(--laranja); font-weight: 600; }
 .sucesso .recebido:empty, .sucesso .pagar .aviso:empty { display: none; }
 .anexar { position: relative; display: block; margin-top: 16px; cursor: pointer; }
 .anexar input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
 .anexar span { display: grid; place-items: center; min-height: 58px; border: 2px solid var(--laranja); border-radius: 99px; font-size: 18px; font-weight: 700; }
+.anexar:has(:disabled), .anexar :disabled { cursor: default; }
+.anexar :disabled + span { border-color: var(--linha); color: var(--apoio); }
 .anexar input:focus-visible + span { outline: 3px solid var(--claro); outline-offset: 3px; }
-.sucesso .no-dia { padding: 16px 0; font-weight: 600; }
+.sucesso .anexado { margin-top: 10px; font-size: 15px; overflow-wrap: anywhere; }
+.sucesso .anexado:empty { display: none; }
+.sucesso .pagar .concluir { margin: 14px 0 0; }
+.sucesso.pendente .outra { border: 2px solid var(--linha); background: none; font-size: 16px; }
 .termos { margin: 8px 0 28px; padding-top: 24px; border-top: 1px solid var(--linha); }
 .termos h2 { font-size: 17px; font-weight: 700; }
 .termos p { margin-top: 10px; color: var(--apoio); font-size: 15px; line-height: 1.55; }

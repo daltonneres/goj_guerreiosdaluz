@@ -37,15 +37,14 @@
   });
 })();
 
-// Repete o texto da faixa do rodapé, para ela passar sem buracos
-(function () {
-  const texto = document.querySelector('.faixa p');
-  for (let i = 0; i < 4; i++) {
+// Repete o texto das faixas (rodapé e "em breve"), para elas passarem sem buracos
+document.querySelectorAll('.faixa p, .em-breve > span').forEach((texto) => {
+  for (let i = 0; i < 7; i++) {
     const copia = texto.cloneNode(true);
     copia.setAttribute('aria-hidden', 'true');
     texto.parentNode.append(copia);
   }
-})();
+});
 
 // Troca a imagem da playlist pelo player do Spotify.
 // Basta colar o link da playlist no atributo data-playlist do index.html.

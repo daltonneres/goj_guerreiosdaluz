@@ -229,7 +229,7 @@ if (!Banco.pronto && location.search === '?teste' && !document.querySelector('.p
     enviar: async () => {},
     enviarComprovante: async () => {},
   });
-  CONFIG.pix = { chave: 'teste@example.com', nome: 'TESTE NAO PAGUE', cidade: 'TESTE' };
+  CONFIG.pix = { chave: 'teste@example.com', nome: 'Teste, não pague' };
   const faixa = document.createElement('p');
   faixa.className = 'demonstracao';
   faixa.textContent = 'Teste: nada é enviado e o Pix é de mentira.';

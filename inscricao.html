@@ -11,13 +11,13 @@
   <link rel="apple-touch-icon" href="assets/icones/apple-touch-icon.png">
   <link rel="manifest" href="site.webmanifest">
   <link rel="preload" href="assets/fonts/montserrat-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="css/style.css?v=20261230-3">
-  <link rel="stylesheet" href="css/formulario.css?v=20261230-3">
+  <link rel="stylesheet" href="css/style.css?v=20261230-10">
+  <link rel="stylesheet" href="css/formulario.css?v=20261230-10">
 </head>
 <body class="pagina-formulario">
 <header class="lateral">
-  <a class="lateral-logo" href="index.html"><img src="assets/logo-rebanhao.svg?v=20261230-3" width="551" height="248" alt="Rebanhão com Cristo, voltar ao início"></a>
-  <img class="lateral-cordeiro" src="assets/cordeiro.webp?v=20261230-3" width="532" height="1054" alt="">
+  <a class="lateral-logo" href="index.html"><img src="assets/logo-rebanhao.svg?v=20261230-10" width="551" height="248" alt="Rebanhão com Cristo, voltar ao início"></a>
+  <img class="lateral-cordeiro" src="assets/cordeiro.webp?v=20261230-10" width="532" height="1054" alt="">
 </header>
 <main>
   <form class="formulario" data-tabela="inscricoes" data-fechado="As inscrições estão fechadas no momento." novalidate>
@@ -48,6 +48,7 @@
 
     <div class="campo" data-tipo="data" data-vazio="Escreva sua data de nascimento.">
       <label for="data_nascimento">Data de nascimento</label>
+      <p class="ajuda">A idade mínima é 14 anos, completos até 06/02/2027.</p>
       <input id="data_nascimento" name="data_nascimento" inputmode="numeric" autocomplete="bday" maxlength="10" placeholder="dd/mm/aaaa">
       <p class="erro"></p>
     </div>
@@ -111,49 +112,63 @@
         <label class="com-pix"><input type="radio" name="pagamento" value="pix"><span><b>Pix</b> <strong></strong> <small></small></span></label>
         <label><input type="radio" name="pagamento" value="dinheiro"><span><b>Dinheiro</b> <strong></strong> <small>Só no dia do retiro</small></span></label>
       </div>
-      <p class="ajuda nota-pix">O código Pix aparece depois que você enviar a inscrição.</p>
+      <p class="ajuda nota-pix">No Pix, a próxima tela tem a chave e o lugar para anexar o comprovante.</p>
       <p class="erro"></p>
     </fieldset>
 
     <div class="termos">
-      <h2>Seus dados e sua imagem</h2>
+      <h2>Seus dados</h2>
       <p>A RCC Palmas-Francisco Beltrão e o Grupo de Oração Jovem Guerreiros da Luz atuam de acordo com a Lei Geral de Proteção de Dados (LGPD), Lei nº 13.709/2018. Dessa forma, seus dados estarão seguros e não serão divulgados ou compartilhados. Eles são usados só pela equipe do Rebanhão, para organizar o retiro.</p>
-      <p>Ao enviar minha inscrição, tenho ciência e autorizo, de livre e espontânea vontade, o uso de registros da minha imagem durante este evento para fins de evangelização, divulgação e outras ações de marketing que venham a ser realizadas pela RCC Palmas-Francisco Beltrão.</p>
     </div>
 
     <p class="aviso" role="alert"></p>
-    <button class="botao" type="submit">ENVIAR INSCRIÇÃO</button>
+    <button class="botao" type="submit">FINALIZAR PAGAMENTO</button>
   </form>
 
   <div class="sucesso" tabindex="-1" hidden>
-    <h1>Inscrição recebida, <span class="primeiro-nome"></span>!</h1>
+    <h1 class="falta" hidden>Falta o pagamento</h1>
+    <h1 class="pronta">Inscrição recebida, <span class="primeiro-nome"></span>!</h1>
     <div class="pagamentos"></div>
-    <p>Esperamos você nos dias 06 e 07 de fevereiro de 2027, no Centro Comunitário da Paróquia Imaculada Conceição, em Dois Vizinhos.</p>
-    <p>Lembre: não haverá alojamento no retiro.</p>
-    <p class="feitas" hidden>Inscrições feitas neste aparelho: <strong></strong></p>
+    <p class="pronta">Esperamos você nos dias 06 e 07 de fevereiro de 2027, no Centro Comunitário da Paróquia Imaculada Conceição, em Dois Vizinhos.</p>
+    <p class="pronta">Lembre: não haverá alojamento no retiro.</p>
     <button class="botao outra" type="button">INSCREVER OUTRA PESSOA</button>
     <a href="index.html">Voltar ao início</a>
   </div>
+  <template id="modelo-dinheiro">
+    <div class="pagar">
+      <h2></h2>
+      <p class="recebido">Pagamento no dia do retiro.</p>
+      <p class="lembrete">Leve o valor em dinheiro e pague para a equipe na chegada.</p>
+    </div>
+  </template>
   <!-- um destes para cada inscrição com Pix feita neste aparelho -->
   <template id="modelo-pix">
     <div class="pagar">
       <h2></h2>
       <div class="falta-pagar">
-        <p class="passo">1. Pague pelo aplicativo do seu banco, com o QR code ou com o código.</p>
-        <div class="qr" role="img" aria-label="QR code do Pix"></div>
-        <button class="botao copiar" type="button">COPIAR CÓDIGO PIX</button>
-        <p class="recebedor"></p>
-        <p class="passo">2. Anexe o comprovante. Pode ser depois: é só abrir esta página de novo neste aparelho.</p>
+        <p class="reserva"></p>
+        <p class="passo">1. Copie a chave e faça o Pix pelo aplicativo do seu banco.</p>
+        <dl class="dados-pix">
+          <div><dt>Chave Pix</dt><dd class="chave"></dd></div>
+          <div><dt>Valor</dt><dd class="valor"></dd></div>
+          <div><dt>Quem recebe</dt><dd class="recebedor"></dd></div>
+        </dl>
+        <button class="botao copiar" type="button">COPIAR CHAVE PIX</button>
+        <p class="lembrete">Antes de confirmar, confira no aplicativo se o destinatário e o valor são esses mesmos.</p>
+        <p class="passo">2. Anexe o comprovante e envie a inscrição. Se precisar sair para pagar, é só abrir esta página de novo neste aparelho.</p>
       </div>
       <p class="recebido" role="status"></p>
-      <label class="anexar"><input type="file" accept="image/*,application/pdf"><span>Anexar comprovante</span></label>
+      <p class="lembrete">Lembre-se de guardar seu comprovante, em caso de imprevistos.</p>
+      <label class="anexar"><input type="file" accept="image/*,application/pdf"><span>ANEXAR COMPROVANTE</span></label>
+      <p class="anexado" role="status"></p>
       <p class="aviso" role="alert"></p>
+      <button class="botao concluir" type="button">ENVIAR INSCRIÇÃO</button>
     </div>
   </template>
 </main>
-<script src="js/config.js?v=20261230-3"></script>
-<script src="js/lotes.js?v=20261230-3"></script>
-<script src="js/banco.js?v=20261230-3"></script>
-<script src="js/formulario.js?v=20261230-3"></script>
+<script src="js/config.js?v=20261230-10"></script>
+<script src="js/lotes.js?v=20261230-10"></script>
+<script src="js/banco.js?v=20261230-10"></script>
+<script src="js/formulario.js?v=20261230-10"></script>
 </body>
 </html>

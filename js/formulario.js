@@ -8,8 +8,12 @@
   const botao = form.querySelector('[type=submit]');
   const aviso = form.querySelector('.aviso');
   const sucesso = document.querySelector('.sucesso');
-  const textoBotao = botao.textContent;
+  const textoOriginal = botao.textContent;
+  // só em dinheiro este botão já conclui; com Pix, ele leva ao pagamento
+  const textoBotao = () => (form.elements.pagamento?.value === 'dinheiro' ? 'ENVIAR INSCRIÇÃO' : textoOriginal);
   const PRIMEIRO_DIA = '2027-02-06';
+  const IDADE_MINIMA = 14; // no primeiro dia; também está nas regras do banco
+  const textoOutra = sucesso.querySelector('.outra').textContent;
   let id = novoId();
   let incerto = null; // pagamento de um envio que ficou sem resposta
 
@@ -59,12 +63,21 @@
     } catch (erro) { console.error(erro); }
   }
 
-  function mostrarSucesso() {
-    sucesso.querySelector('.primeiro-nome').textContent = enviados[enviados.length - 1].nome;
-    const feitas = sucesso.querySelector('.feitas');
-    feitas.hidden = enviados.length < 2;
-    feitas.querySelector('strong').textContent = enviados.map((e) => e.nome).join(', ');
-    sucesso.querySelector('.pagamentos')?.replaceChildren(...enviados.filter((e) => e.valor).reverse().map(blocoDePagamento));
+  // previa: banco ainda não conectado. Mostra a tela de pagamento travada, e nada fica salvo.
+  function mostrarSucesso(previa) {
+    // inscrição com Pix só está completa com o comprovante
+    const pendente = (e) => e.pix && !e.comprovante;
+    const lista = previa ? [previa] : enviados;
+    const ultima = lista[lista.length - 1];
+    const falta = lista.some(pendente);
+    sucesso.querySelector('.outra').textContent = previa ? 'VOLTAR ÀS PERGUNTAS' : textoOutra;
+    sucesso.querySelector('.primeiro-nome').textContent = ultima.nome;
+    sucesso.querySelectorAll('.pronta').forEach((e) => { e.hidden = falta; });
+    sucesso.querySelectorAll('.falta').forEach((e) => { e.hidden = !falta; });
+    sucesso.classList.toggle('pendente', falta);
+    // só a última inscrição e as que ainda esperam comprovante; as outras já terminaram
+    const mostrar = lista.filter((e) => e.valor && (e === ultima || pendente(e))).reverse();
+    sucesso.querySelector('.pagamentos')?.replaceChildren(...mostrar.map(blocoDePagamento));
     form.hidden = true;
     sucesso.hidden = false;
   }
@@ -101,77 +114,92 @@
   }
 
   function blocoDePagamento(inscricao) {
-    const { id: codigo, nome, valor, pix } = inscricao;
+    const { id: codigo, nome, valor, pix, previa } = inscricao;
     if (!pix) {
-      const p = document.createElement('p');
-      p.className = 'no-dia';
-      p.textContent = `${nome}: leve ${Lotes.reais(valor)} em dinheiro no dia do retiro.`;
-      return p;
+      const bloco = document.querySelector('#modelo-dinheiro').content.firstElementChild.cloneNode(true);
+      bloco.querySelector('h2').textContent = `${Lotes.reais(valor)} em dinheiro, inscrição de ${nome}`;
+      return bloco;
     }
     const bloco = document.querySelector('#modelo-pix').content.firstElementChild.cloneNode(true);
     const $ = (s) => bloco.querySelector(s);
-    const pixCopiaECola = Lotes.pix(valor);
+    const chave = window.CONFIG.pix?.chave;
     const recado = $('.aviso');
     $('h2').textContent = `Pix de ${Lotes.reais(valor)}, inscrição de ${nome}`;
-    if (pixCopiaECola) {
-      $('.recebedor').textContent = `Quem recebe: ${CONFIG.pix.nome}`;
-      desenharQR($('.qr'), pixCopiaECola);
+    if (chave || previa) {
+      $('.chave').textContent = chave || 'Em breve';
+      $('.valor').textContent = Lotes.reais(valor);
+      $('.recebedor').textContent = window.CONFIG.pix?.nome || 'Em breve';
       $('.copiar').addEventListener('click', async () => {
         try {
-          await navigator.clipboard.writeText(pixCopiaECola);
-          $('.copiar').textContent = 'CÓDIGO COPIADO';
-          setTimeout(() => { $('.copiar').textContent = 'COPIAR CÓDIGO PIX'; }, 3000);
-        } catch { prompt('Copie o código Pix:', pixCopiaECola); }
+          await navigator.clipboard.writeText(chave);
+          $('.copiar').textContent = 'CHAVE COPIADA';
+          setTimeout(() => { $('.copiar').textContent = 'COPIAR CHAVE PIX'; }, 3000);
+        } catch { prompt('Copie a chave Pix:', chave); }
       });
     } else {
-      $('.qr').remove();
+      $('.dados-pix').remove();
       $('.copiar').remove();
-      $('.recebedor').textContent = 'A chave Pix ainda não está no site. Fale com a equipe.';
+      $('.passo').textContent = '1. A chave Pix ainda não está no site. Fale com a equipe.';
     }
 
+    // Anexa primeiro; só o botão envia.
     const arquivo = $('input[type=file]');
+    const concluir = $('.concluir');
+    let anexo = null;
     function mostrar() {
-      $('.falta-pagar').hidden = inscricao.comprovante;
-      $('.recebido').textContent = inscricao.comprovante ? 'Comprovante recebido. A equipe vai conferir o pagamento.' : '';
-      $('.anexar span').textContent = inscricao.comprovante ? 'Trocar comprovante' : 'Anexar comprovante';
+      const feito = inscricao.comprovante;
+      $('.falta-pagar').hidden = feito;
+      $('.reserva').textContent = `A vaga de ${nome} está reservada por ${Lotes.reais(valor)}. A inscrição só fica completa com o comprovante.`;
+      $('.recebido').textContent = feito ? 'Comprovante recebido.' : '';
+      $('.anexar span').textContent = anexo ? 'COMPROVANTE ANEXADO' : 'ANEXAR COMPROVANTE';
+      $('.anexar').hidden = feito;
+      $('.anexado').textContent = anexo ? `Anexado: ${anexo.nome}` : '';
+      concluir.hidden = feito;
+      concluir.textContent = 'ENVIAR INSCRIÇÃO';
     }
     arquivo.addEventListener('change', async () => {
-      if (!arquivo.files[0]) return;
+      const escolhido = arquivo.files[0];
+      if (!escolhido) return;
       recado.textContent = '';
-      arquivo.disabled = true;
-      $('.anexar span').textContent = 'Enviando...';
       try {
-        await Banco.enviarComprovante(codigo, await prepararArquivo(arquivo.files[0]));
-        inscricao.comprovante = true;
-        lembrar();
+        anexo = { nome: escolhido.name, ...await prepararArquivo(escolhido) };
       } catch (erro) {
         console.error(erro);
-        recado.textContent = erro.paraPessoa || (erro.status === 403
+        anexo = null;
+        recado.textContent = erro.paraPessoa || 'Não deu para abrir esse arquivo. Tente de novo.';
+      }
+      arquivo.value = '';
+      mostrar();
+    });
+    concluir.addEventListener('click', async () => {
+      if (!anexo) { recado.textContent = 'Anexe o comprovante do Pix para enviar a inscrição.'; return; }
+      recado.textContent = '';
+      concluir.disabled = arquivo.disabled = true;
+      concluir.textContent = 'ENVIANDO...';
+      try {
+        await Banco.enviarComprovante(codigo, anexo);
+        inscricao.comprovante = true;
+        enviados = [...enviados.filter((e) => e !== inscricao), inscricao]; // passa a ser a última
+        lembrar();
+        mostrarSucesso();
+        sucesso.focus();
+        window.scrollTo(0, 0);
+      } catch (erro) {
+        console.error(erro);
+        recado.textContent = erro.status === 403
           ? 'O comprovante não foi aceito. Se a equipe já confirmou seu pagamento, está tudo certo. Se não, fale com a equipe.'
-          : 'Não foi possível enviar. Confira a internet e tente de novo.');
-      } finally {
-        arquivo.disabled = false;
-        arquivo.value = '';
+          : 'Não foi possível enviar. Confira a internet e tente de novo.';
+        concluir.disabled = arquivo.disabled = false;
         mostrar();
       }
     });
     mostrar();
+    if (previa) {
+      $('.reserva').textContent = 'A inscrição ainda não foi feita, e nada foi salvo. Não faça o Pix agora.';
+      recado.textContent = form.dataset.fechado;
+      $('.copiar').disabled = arquivo.disabled = concluir.disabled = true;
+    }
     return bloco;
-  }
-
-  function desenharQR(lugar, texto) {
-    const desenhar = () => {
-      const qr = qrcode(0, 'M');
-      qr.addData(texto);
-      qr.make();
-      lugar.innerHTML = qr.createSvgTag({ cellSize: 4, margin: 12, scalable: true });
-    };
-    if (window.qrcode) { desenhar(); return; }
-    const s = document.createElement('script');
-    s.src = 'js/qrcode.js';
-    s.onload = desenhar;
-    s.onerror = () => lugar.remove(); // sobra o botão de copiar
-    document.head.append(s);
   }
 
   // Foto vira JPEG menor, para caber no banco. PDF vai como está.
@@ -228,10 +256,13 @@
     return iso >= '1920-01-01' && d <= new Date() ? iso : null;
   }
 
+  // Se ainda não tem essa idade no primeiro dia do retiro
+  const temMenosDe = (anos, iso) => `${Number(iso.slice(0, 4)) + anos}${iso.slice(4)}` > PRIMEIRO_DIA;
+
+  // Só para quem pode participar: abaixo da idade mínima, basta o aviso.
   function ehMenor() {
     const iso = lerData(form.elements.data_nascimento?.value || '');
-    if (!iso) return false;
-    return `${Number(iso.slice(0, 4)) + 18}${iso.slice(4)}` > PRIMEIRO_DIA;
+    return Boolean(iso) && temMenosDe(18, iso) && !temMenosDe(IDADE_MINIMA, iso);
   }
 
   const mascaras = {
@@ -256,6 +287,7 @@
     if (tipo === 'nome' && (valor.length < 5 || !valor.includes(' '))) return 'Escreva o nome e o sobrenome.';
     if (tipo === 'telefone' && !/^[1-9]\d{9,10}$/.test(digitos(valor))) return 'Confira o telefone: DDD e número, como (46) 99999-0000.';
     if (tipo === 'data' && !lerData(valor)) return 'Confira a data: dia, mês e ano, como 25/03/2008.';
+    if (tipo === 'data' && temMenosDe(IDADE_MINIMA, lerData(valor))) return `A idade mínima é ${IDADE_MINIMA} anos, completos até 06/02/2027.`;
     // 999 é só para barrar erro de digitação
     if (tipo === 'numero' && !(/^\d{1,3}$/.test(valor) && +valor >= 1)) return 'Confira a quantidade: um número a partir de 1.';
     if (tipo === 'texto' && valor.length < 2) return campo.dataset.vazio;
@@ -285,6 +317,7 @@
       const [nome, valor] = campo.dataset.quando.split('=');
       campo.hidden = nome === 'menor' ? !ehMenor() : form.elements[nome].value !== valor;
     });
+    if (!botao.disabled) botao.textContent = textoBotao();
   }
 
   const visiveis = () => [...form.querySelectorAll('.campo')].filter((c) => !c.hidden);
@@ -315,7 +348,7 @@
 
   form.addEventListener('submit', async (evento) => {
     evento.preventDefault();
-    if (!Banco.pronto || botao.disabled) return;
+    if (botao.disabled) return;
     aviso.textContent = '';
 
     const dados = { id };
@@ -337,6 +370,14 @@
       const lote = Lotes.atual(usadas);
       const pix = dados.pagamento === 'pix' && lote;
       Object.assign(dados, pix ? { valor: lote.valor, lote: lote.numero } : { pagamento: 'dinheiro', valor: Lotes.NO_DIA, lote: 0 });
+    }
+    if (!Banco.pronto) {
+      aviso.textContent = form.dataset.fechado;
+      if (dados.pagamento !== 'pix') return;
+      mostrarSucesso({ nome: dados.nome.split(' ')[0], valor: dados.valor, pix: true, previa: true });
+      sucesso.focus();
+      window.scrollTo(0, 0);
+      return;
     }
     const loteDoEnvio = dados.lote;
 
@@ -372,14 +413,16 @@
       }
     } finally {
       botao.disabled = form.classList.contains('fechado');
-      botao.textContent = textoBotao;
+      botao.textContent = textoBotao();
     }
   });
 
   sucesso.querySelector('.outra').addEventListener('click', () => {
-    form.reset();
-    id = novoId();
-    atualizarCondicionais();
+    if (Banco.pronto) { // na prévia, as respostas continuam
+      form.reset();
+      id = novoId();
+      atualizarCondicionais();
+    }
     sucesso.hidden = true;
     form.hidden = false;
     form.querySelector('input').focus();
@@ -391,10 +434,10 @@
     conferirAberto();
     if (pagamento) setInterval(() => { if (!document.hidden && !form.hidden) conferirAberto(); }, 15000);
   } else {
-    // banco ainda não conectado: dá para ver as perguntas, mas não enviar
-    botao.disabled = true;
+    // banco ainda não conectado: a inscrição vai até a tela de pagamento, sem enviar nada
+    botao.disabled = !pagamento;
     aviso.textContent = form.dataset.fechado;
   }
   atualizarCondicionais();
-  if (enviados.length) mostrarSucesso();
+  if (Banco.pronto && enviados.length) mostrarSucesso();
 })();
