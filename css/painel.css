@@ -102,13 +102,16 @@
 .linhas .marcar:has(:checked) input { accent-color: var(--preto); }
 .linhas .marcar:has(:focus-visible) { outline: 3px solid var(--claro); outline-offset: 2px; }
 
-.fotos { margin-top: 10px; font-size: 15px; }
-.fotos summary { width: max-content; padding: 6px 0; font-weight: 600; cursor: pointer; }
-.fotos form { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 8px; }
-.fotos input { flex: 1 1 260px; min-width: 0; max-width: 560px; height: 44px; padding: 0 14px; border: 2px solid var(--linha); border-radius: 10px; background: var(--campo); color: var(--claro); font: 500 16px "Montserrat", Arial, sans-serif; }
-.fotos input:focus { outline: none; border-color: var(--laranja); }
-.fotos input:read-only { color: var(--apoio); }
-.fotos p { margin-top: 8px; color: var(--apoio); font-size: 14px; line-height: 1.45; }
+.ajuste { margin-top: 10px; font-size: 15px; }
+.ajuste summary { width: max-content; padding: 6px 0; font-weight: 600; cursor: pointer; }
+.ajuste form { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 8px; }
+.ajuste input { flex: 1 1 260px; min-width: 0; max-width: 560px; height: 44px; padding: 0 14px; border: 2px solid var(--linha); border-radius: 10px; background: var(--campo); color: var(--claro); font: 500 16px "Montserrat", Arial, sans-serif; }
+.ajuste input:focus { outline: none; border-color: var(--laranja); }
+.ajuste input:read-only { color: var(--apoio); }
+.ajuste label { flex: 1 1 260px; max-width: 420px; font-weight: 600; }
+.ajuste label input { display: block; width: 100%; margin-top: 6px; }
+.pix button { align-self: flex-end; height: 44px; }
+.ajuste p { margin-top: 8px; color: var(--apoio); font-size: 14px; line-height: 1.45; }
 
 /* Tela estreita: um cartão por pessoa, com botões grandes para marcar.
    O painel.js liga a classe "cartoes" quando a tabela não cabe. */

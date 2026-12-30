@@ -38,6 +38,8 @@
   // ---- Lote e valores ----
   const pagamento = form.querySelector('.pagamento');
   let usadas = 0;
+  let pix = null; // { chave, nome }, cadastrados no painel; null enquanto o banco não respondeu
+  let pintarPix = []; // um para cada pagamento na tela
 
   function mostrarValores() {
     if (!pagamento) return;
@@ -57,6 +59,8 @@
     try {
       const agora = await Banco.situacao();
       usadas = Math.min(agora.usadas, Lotes.VAGAS);
+      pix = agora.pix;
+      pintarPix.forEach((pintar) => pintar());
       contarVagas();
       mostrarValores();
       if (!agora[form.dataset.tabela]) fechar();
@@ -77,6 +81,7 @@
     sucesso.classList.toggle('pendente', falta);
     // só a última inscrição e as que ainda esperam comprovante; as outras já terminaram
     const mostrar = lista.filter((e) => e.valor && (e === ultima || pendente(e))).reverse();
+    pintarPix = [];
     sucesso.querySelector('.pagamentos')?.replaceChildren(...mostrar.map(blocoDePagamento));
     form.hidden = true;
     sucesso.hidden = false;
@@ -114,33 +119,35 @@
   }
 
   function blocoDePagamento(inscricao) {
-    const { id: codigo, nome, valor, pix, previa } = inscricao;
-    if (!pix) {
+    const { id: codigo, nome, valor, previa } = inscricao;
+    if (!inscricao.pix) {
       const bloco = document.querySelector('#modelo-dinheiro').content.firstElementChild.cloneNode(true);
       bloco.querySelector('h2').textContent = `${Lotes.reais(valor)} em dinheiro, inscrição de ${nome}`;
       return bloco;
     }
     const bloco = document.querySelector('#modelo-pix').content.firstElementChild.cloneNode(true);
     const $ = (s) => bloco.querySelector(s);
-    const chave = window.CONFIG.pix?.chave;
     const recado = $('.aviso');
     $('h2').textContent = `Pix de ${Lotes.reais(valor)}, inscrição de ${nome}`;
-    if (chave || previa) {
-      $('.chave').textContent = chave || 'Em breve';
-      $('.valor').textContent = Lotes.reais(valor);
-      $('.recebedor').textContent = window.CONFIG.pix?.nome || 'Em breve';
-      $('.copiar').addEventListener('click', async () => {
-        try {
-          await navigator.clipboard.writeText(chave);
-          $('.copiar').textContent = 'CHAVE COPIADA';
-          setTimeout(() => { $('.copiar').textContent = 'COPIAR CHAVE PIX'; }, 3000);
-        } catch { prompt('Copie a chave Pix:', chave); }
-      });
-    } else {
-      $('.dados-pix').remove();
-      $('.copiar').remove();
-      $('.passo').textContent = '1. A chave Pix ainda não está no site. Fale com a equipe.';
-    }
+    $('.valor').textContent = Lotes.reais(valor);
+    const passo = $('.passo').textContent;
+    pintarPix.push(() => {
+      const mostrar = Boolean(pix?.chave || previa);
+      $('.dados-pix').hidden = $('.copiar').hidden = !mostrar;
+      $('.chave').textContent = pix?.chave || 'Em breve';
+      $('.recebedor').textContent = pix?.nome || 'Em breve';
+      $('.passo').textContent = mostrar ? passo
+        : pix ? '1. A chave Pix ainda não está no site. Fale com a equipe.'
+          : '1. Buscando a chave Pix. Se demorar, confira a internet.';
+    });
+    pintarPix[pintarPix.length - 1]();
+    $('.copiar').addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(pix.chave);
+        $('.copiar').textContent = 'CHAVE COPIADA';
+        setTimeout(() => { $('.copiar').textContent = 'COPIAR CHAVE PIX'; }, 3000);
+      } catch { prompt('Copie a chave Pix:', pix.chave); }
+    });
 
     // Anexa primeiro; só o botão envia.
     const arquivo = $('input[type=file]');
@@ -432,7 +439,7 @@
   if (vagas) pintarVagas();
   if (Banco.pronto) {
     conferirAberto();
-    if (pagamento) setInterval(() => { if (!document.hidden && !form.hidden) conferirAberto(); }, 15000);
+    if (pagamento) setInterval(() => { if (!document.hidden && (!form.hidden || sucesso.classList.contains('pendente'))) conferirAberto(); }, 15000);
   } else {
     // banco ainda não conectado: a inscrição vai até a tela de pagamento, sem enviar nada
     botao.disabled = !pagamento;

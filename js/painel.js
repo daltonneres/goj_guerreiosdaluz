@@ -213,6 +213,7 @@
     linhas = [];
     abertos = null;
     mostrarFotos();
+    mostrarPix();
     semInternet = false;
     mostrarRede();
     limparLista();
@@ -446,8 +447,30 @@
     campo.readOnly = Boolean(link);
   }
 
+  // Só troca o que está nos campos quando o Pix salvo muda, para não apagar o que está sendo digitado.
+  let pixNaTela = null;
+  function mostrarPix() {
+    const { pix_chave: chave = '', pix_nome: nome = '' } = abertos || {};
+    $('.pix').hidden = !abertos || !Banco.ehAdmin() || aba !== 'inscricoes';
+    $('.pix summary').textContent = chave ? 'Pix das inscrições' : 'Pix das inscrições: falta cadastrar';
+    const agora = abertos && chave + ' ' + nome;
+    if (agora === pixNaTela) return;
+    if (pixNaTela === null) $('.pix').open = !chave;
+    pixNaTela = agora;
+    $('.pix [name=chave]').value = chave;
+    $('.pix [name=nome]').value = nome;
+  }
+
+  // CPF, CNPJ e telefone ficam só com números (e o +55, se tiver). E-mail e chave aleatória ficam como estão.
+  function limparChave(texto) {
+    const chave = texto.trim();
+    return /^\+?[\d\s().\/-]+$/.test(chave) ? chave.replace(/[^\d+]/g, '') : chave;
+  }
+  const chaveValida = (c) => /^(\d{11}|\d{14}|\+55\d{10,11}|[^\s@]+@[^\s@]+\.[^\s@]+|[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12})$/i.test(c);
+
   function mostrarSituacao() {
     mostrarFotos();
+    mostrarPix();
     const { situacao, alternar } = ABAS[aba];
     const aberta = Boolean(abertos?.[aba]);
     $('.situacao').classList.toggle('aberta', aberta);
@@ -550,8 +573,27 @@
     const acao = $('.alternar').textContent;
     const abrindo = !abertos[aba];
     const tiraFotos = aba === 'inscricoes' && abrindo && abertos.fotos;
-    if (!confirm(`${acao}? O site muda para todos na hora.${tiraFotos ? ' O link das fotos sai da página inicial.' : ''}`)) return;
+    const semPix = aba === 'inscricoes' && abrindo && !abertos.pix_chave;
+    if (!confirm(`${acao}? O site muda para todos na hora.${tiraFotos ? ' O link das fotos sai da página inicial.' : ''}${semPix ? ' Atenção: a chave Pix ainda não foi cadastrada, e quem escolher Pix não vai conseguir pagar.' : ''}`)) return;
     gravar(Banco.mudarSite({ [aba]: abrindo, ...(tiraFotos && { fotos: '' }) }), 'Não foi possível mudar. Tente de novo.');
+  });
+  $('.pix form').addEventListener('submit', async (evento) => {
+    evento.preventDefault();
+    const chave = limparChave($('.pix [name=chave]').value);
+    const nome = $('.pix [name=nome]').value.trim().replace(/\s+/g, ' ');
+    aviso.textContent = '';
+    if (!chaveValida(chave)) {
+      aviso.textContent = 'Confira a chave Pix: CPF, CNPJ, e-mail, chave aleatória ou telefone com +55 e DDD.';
+    } else if (nome.length < 3) {
+      aviso.textContent = 'Escreva o nome de quem recebe.';
+    } else if (confirm(`O dinheiro das inscrições vai para:\n\nChave: ${chave}\nNome: ${nome}\n\nEstá certo?`)) {
+      const botao = $('.pix button');
+      await gravar(Banco.mudarSite({ pix_chave: chave, pix_nome: nome }), 'Não foi possível salvar o Pix. Tente de novo.');
+      if (aviso.textContent) return;
+      $('.pix [name=chave]').value = chave;
+      botao.textContent = 'Pix salvo';
+      setTimeout(() => { botao.textContent = 'Salvar Pix'; }, 3000);
+    }
   });
   $('.fotos form').addEventListener('submit', (evento) => {
     evento.preventDefault();

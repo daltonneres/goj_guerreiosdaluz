@@ -25,7 +25,7 @@ window.Banco = (function () {
     return resposta.ok ? (await resposta.json()).fields || {} : {};
   }
 
-  // O que o administrador deixou no site e quantas vagas do 1º lote já saíram: { inscricoes, camisetas, fotos, usadas }.
+  // O que o administrador deixou no site e quantas vagas do 1º lote já saíram: { inscricoes, camisetas, fotos, pix, usadas }.
   // Sem registro, está fechado.
   async function situacao() {
     const [campos, vagas] = await Promise.all([ler('config/site'), ler('vagas/lote1')]);
@@ -34,6 +34,7 @@ window.Banco = (function () {
       inscricoes: campos.inscricoes?.booleanValue === true,
       camisetas: campos.camisetas?.booleanValue === true,
       fotos: linkDeFotos(fotos) ? fotos : '',
+      pix: { chave: campos.pix_chave?.stringValue || '', nome: campos.pix_nome?.stringValue || '' },
       usadas: Number(vagas.usadas?.integerValue || 0),
     };
   }
@@ -225,11 +226,10 @@ if (!Banco.pronto && location.search === '?teste' && !document.querySelector('.p
   Object.assign(Banco, {
     pronto: true,
     teste: true,
-    situacao: async () => ({ inscricoes: true, camisetas: false, fotos: '', usadas: 37 }),
+    situacao: async () => ({ inscricoes: true, camisetas: false, fotos: '', usadas: 37, pix: { chave: 'teste@example.com', nome: 'Teste, não pague' } }),
     enviar: async () => {},
     enviarComprovante: async () => {},
   });
-  CONFIG.pix = { chave: 'teste@example.com', nome: 'Teste, não pague' };
   const faixa = document.createElement('p');
   faixa.className = 'demonstracao';
   faixa.textContent = 'Teste: nada é enviado e o Pix é de mentira.';

@@ -5,6 +5,15 @@
 }
 .lateral-logo { display: block; width: 180px; margin: 0 auto; }
 .lateral-cordeiro { display: none; }
+/* modelo da camiseta: frente e verso passando; a terceira foto repete a primeira, para emendar a volta */
+.modelo { display: flex; width: min(100%, 320px); margin: 24px auto 0; overflow: hidden; }
+.modelo figure { flex: 0 0 100%; text-align: center; animation: frente-verso 8s cubic-bezier(.65, 0, .35, 1) infinite; }
+.modelo img { display: block; width: 100%; height: 260px; object-fit: contain; }
+.modelo figcaption { margin-top: 10px; font-size: 16px; font-weight: 600; }
+@keyframes frente-verso { 0%, 40% { translate: 0; } 50%, 90% { translate: -100%; } 100% { translate: -200%; } }
+@media (prefers-reduced-motion: reduce) {
+  .modelo figure { flex-basis: 50%; animation: none; }
+}
 
 .pagina-formulario main { max-width: 608px; margin: 0 auto; padding: 24px 24px 72px; }
 
@@ -115,7 +124,6 @@ button:focus-visible { outline: 3px solid var(--claro); outline-offset: 3px; }
 .termos h2 { font-size: 17px; font-weight: 700; }
 .termos p { margin-top: 10px; color: var(--apoio); font-size: 15px; line-height: 1.55; }
 .so-leitor { position: absolute; width: 1px; height: 1px; margin: 0 !important; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-.privacidade { margin-top: 16px; color: var(--apoio); font-size: 14px; line-height: 1.5; text-align: center; }
 
 .sucesso { outline: none; }
 .sucesso p { margin-top: 16px; font-size: 18px; line-height: 1.5; }
@@ -142,5 +150,7 @@ button:focus-visible { outline: 3px solid var(--claro); outline-offset: 3px; }
   }
   .lateral-logo { width: 260px; margin: 0; }
   .lateral-cordeiro { display: block; width: auto; height: 56vh; }
+  .modelo { width: min(80%, 440px); margin: 0 auto; }
+  .modelo img { height: 50vh; }
   .pagina-formulario main { width: 100%; padding: 72px 48px 96px; }
 }
