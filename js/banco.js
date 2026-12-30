@@ -5,7 +5,8 @@ window.Banco = (function () {
 
   // ---- Site público: envia direto pela API do Firestore, sem baixar a biblioteca do Firebase ----
   const API = 'https://firestore.googleapis.com/v1';
-  const MARCACOES = { inscricoes: ['pago', 'presente', 'comprovante'], camisetas: ['pago', 'entregue'] };
+  const MARCACOES = { inscricoes: ['pago', 'presente', 'comprovante'], camisetas: ['pago', 'entregue', 'comprovante'] };
+  const COMPROVANTES = { inscricoes: 'comprovantes', camisetas: 'comprovantes_camisetas' };
 
   function valorDaApi(v) {
     if (typeof v === 'boolean') return { booleanValue: v };
@@ -25,7 +26,7 @@ window.Banco = (function () {
     return resposta.ok ? (await resposta.json()).fields || {} : {};
   }
 
-  // O que o administrador deixou no site e quantas vagas do 1º lote já saíram: { inscricoes, camisetas, fotos, pix, usadas }.
+  // O que o administrador deixou no site e quantas vagas do 1º lote já saíram: { inscricoes, camisetas, fotos, pix, centavos (de uma camiseta), usadas }.
   // Sem registro, está fechado.
   async function situacao() {
     const [campos, vagas] = await Promise.all([ler('config/site'), ler('vagas/lote1')]);
@@ -35,6 +36,7 @@ window.Banco = (function () {
       camisetas: campos.camisetas?.booleanValue === true,
       fotos: linkDeFotos(fotos) ? fotos : '',
       pix: { chave: campos.pix_chave?.stringValue || '', nome: campos.pix_nome?.stringValue || '' },
+      centavos: Number(campos.camiseta_centavos?.integerValue || 0),
       usadas: Number(vagas.usadas?.integerValue || 0),
     };
   }
@@ -76,13 +78,13 @@ window.Banco = (function () {
   }
 
   // arquivo: { tipo, base64 }
-  const enviarComprovante = (id, { tipo, base64 }) => gravar([
+  const enviarComprovante = (tabela, id, { tipo, base64 }) => gravar([
     {
-      update: { name: `${base}/comprovantes/${id}`, fields: { tipo: valorDaApi(tipo), arquivo: { bytesValue: base64 } } },
+      update: { name: `${base}/${COMPROVANTES[tabela]}/${id}`, fields: { tipo: valorDaApi(tipo), arquivo: { bytesValue: base64 } } },
       updateTransforms: [{ fieldPath: 'criado_em', setToServerValue: 'REQUEST_TIME' }],
     },
     {
-      update: { name: `${base}/inscricoes/${id}`, fields: { comprovante: valorDaApi(true) } },
+      update: { name: `${base}/${tabela}/${id}`, fields: { comprovante: valorDaApi(true) } },
       updateMask: { fieldPaths: ['comprovante'] },
     },
   ]);
@@ -193,12 +195,12 @@ window.Banco = (function () {
     await f.updateDoc(f.doc(f.db, lista, id), { [campo]: valor });
   }
 
-  // Apagar uma inscrição leva junto o comprovante e, se o 1º lote ainda não esgotou, devolve a vaga.
+  // Apagar leva junto o comprovante e, se o 1º lote ainda não esgotou, devolve a vaga.
   async function apagar(lista, { id, lote }) {
     const f = await carregar();
     const tudo = f.writeBatch(f.db);
     tudo.delete(f.doc(f.db, lista, id));
-    if (lista === 'inscricoes') tudo.delete(f.doc(f.db, 'comprovantes', id));
+    tudo.delete(f.doc(f.db, COMPROVANTES[lista], id));
     if (lote === 1) {
       const vagas = f.doc(f.db, 'vagas', 'lote1');
       const usadas = (await f.getDoc(vagas)).data()?.usadas || 0;
@@ -207,9 +209,9 @@ window.Banco = (function () {
     await tudo.commit();
   }
 
-  async function comprovante({ id }) {
+  async function comprovante(lista, { id }) {
     const f = await carregar();
-    const d = (await f.getDoc(f.doc(f.db, 'comprovantes', id))).data();
+    const d = (await f.getDoc(f.doc(f.db, COMPROVANTES[lista], id))).data();
     return d ? new Blob([d.arquivo.toUint8Array()], { type: d.tipo }) : null;
   }
 
@@ -226,7 +228,7 @@ if (!Banco.pronto && location.search === '?teste' && !document.querySelector('.p
   Object.assign(Banco, {
     pronto: true,
     teste: true,
-    situacao: async () => ({ inscricoes: true, camisetas: false, fotos: '', usadas: 37, pix: { chave: 'teste@example.com', nome: 'Teste, não pague' } }),
+    situacao: async () => ({ inscricoes: true, camisetas: false, fotos: '', centavos: 0, usadas: 37, pix: { chave: 'teste@example.com', nome: 'Teste, não pague' } }),
     enviar: async () => {},
     enviarComprovante: async () => {},
   });

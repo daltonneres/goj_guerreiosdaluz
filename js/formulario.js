@@ -37,6 +37,16 @@
 
   // ---- Lote e valores ----
   const pagamento = form.querySelector('.pagamento');
+  // Camisetas: sempre Pix, e o total é a quantidade vezes o valor cadastrado no painel.
+  const total = form.querySelector('.total');
+  let centavos = 0;
+  function mostrarTotal() {
+    if (!total) return;
+    const quantidade = Number(form.elements.quantidade.value);
+    const certa = Number.isInteger(quantidade) && quantidade >= 1 && quantidade <= 999;
+    total.querySelector('strong').textContent = !centavos ? 'Valor em breve' : Lotes.reais((certa ? quantidade : 1) * centavos / 100);
+    total.querySelector('small').textContent = centavos ? `${Lotes.reais(centavos / 100)} cada camiseta, no Pix` : 'O valor ainda não foi divulgado.';
+  }
   let usadas = 0;
   let pix = null; // { chave, nome }, cadastrados no painel; null enquanto o banco não respondeu
   let pintarPix = []; // um para cada pagamento na tela
@@ -60,6 +70,8 @@
       const agora = await Banco.situacao();
       usadas = Math.min(agora.usadas, Lotes.VAGAS);
       pix = agora.pix;
+      centavos = agora.centavos;
+      mostrarTotal();
       pintarPix.forEach((pintar) => pintar());
       contarVagas();
       mostrarValores();
@@ -128,7 +140,7 @@
     const bloco = document.querySelector('#modelo-pix').content.firstElementChild.cloneNode(true);
     const $ = (s) => bloco.querySelector(s);
     const recado = $('.aviso');
-    $('h2').textContent = `Pix de ${Lotes.reais(valor)}, inscrição de ${nome}`;
+    $('h2').textContent = `Pix de ${Lotes.reais(valor)}, ${total ? 'pedido' : 'inscrição'} de ${nome}`;
     $('.valor').textContent = Lotes.reais(valor);
     const passo = $('.passo').textContent;
     pintarPix.push(() => {
@@ -152,17 +164,19 @@
     // Anexa primeiro; só o botão envia.
     const arquivo = $('input[type=file]');
     const concluir = $('.concluir');
+    const textoConcluir = concluir.textContent;
     let anexo = null;
     function mostrar() {
       const feito = inscricao.comprovante;
       $('.falta-pagar').hidden = feito;
-      $('.reserva').textContent = `A vaga de ${nome} está reservada por ${Lotes.reais(valor)}. A inscrição só fica completa com o comprovante.`;
+      $('.reserva').textContent = total ? `O pedido de ${nome} está anotado, mas só fica completo com o comprovante.`
+        : `A vaga de ${nome} está reservada por ${Lotes.reais(valor)}. A inscrição só fica completa com o comprovante.`;
       $('.recebido').textContent = feito ? 'Comprovante recebido.' : '';
       $('.anexar span').textContent = anexo ? 'COMPROVANTE ANEXADO' : 'ANEXAR COMPROVANTE';
       $('.anexar').hidden = feito;
       $('.anexado').textContent = anexo ? `Anexado: ${anexo.nome}` : '';
       concluir.hidden = feito;
-      concluir.textContent = 'ENVIAR INSCRIÇÃO';
+      concluir.textContent = textoConcluir;
     }
     arquivo.addEventListener('change', async () => {
       const escolhido = arquivo.files[0];
@@ -179,12 +193,12 @@
       mostrar();
     });
     concluir.addEventListener('click', async () => {
-      if (!anexo) { recado.textContent = 'Anexe o comprovante do Pix para enviar a inscrição.'; return; }
+      if (!anexo) { recado.textContent = `Anexe o comprovante do Pix para enviar ${total ? 'o pedido' : 'a inscrição'}.`; return; }
       recado.textContent = '';
       concluir.disabled = arquivo.disabled = true;
       concluir.textContent = 'ENVIANDO...';
       try {
-        await Banco.enviarComprovante(codigo, anexo);
+        await Banco.enviarComprovante(form.dataset.tabela, codigo, anexo);
         inscricao.comprovante = true;
         enviados = [...enviados.filter((e) => e !== inscricao), inscricao]; // passa a ser a última
         lembrar();
@@ -324,6 +338,7 @@
       const [nome, valor] = campo.dataset.quando.split('=');
       campo.hidden = nome === 'menor' ? !ehMenor() : form.elements[nome].value !== valor;
     });
+    mostrarTotal();
     if (!botao.disabled) botao.textContent = textoBotao();
   }
 
@@ -378,6 +393,12 @@
       const pix = dados.pagamento === 'pix' && lote;
       Object.assign(dados, pix ? { valor: lote.valor, lote: lote.numero } : { pagamento: 'dinheiro', valor: Lotes.NO_DIA, lote: 0 });
     }
+    if (total) {
+      if (!centavos) await conferirAberto(); // a página pode ter aberto sem internet
+      if (!centavos) { aviso.textContent = 'O valor da camiseta ainda não está no site. Tente de novo mais tarde.'; return; }
+      if (botao.disabled) return;
+      dados.centavos = dados.quantidade * centavos;
+    }
     if (!Banco.pronto) {
       aviso.textContent = form.dataset.fechado;
       if (dados.pagamento !== 'pix') return;
@@ -399,7 +420,7 @@
         await Banco.enviar(form.dataset.tabela, dados, repetir);
       }
       incerto = null;
-      enviados.push({ nome: dados.nome.split(' ')[0], ...(pagamento && { id, valor: dados.valor, pix: dados.pagamento === 'pix' }) });
+      enviados.push({ nome: dados.nome.split(' ')[0], id, ...(total ? { valor: dados.centavos / 100, pix: true } : { valor: dados.valor, pix: dados.pagamento === 'pix' }) });
       lembrar();
       mostrarSucesso();
       sucesso.focus();
@@ -412,7 +433,11 @@
       if (!erro.status && pagamento) incerto = { pagamento: dados.pagamento, valor: dados.valor, lote: dados.lote };
       if (erro.status) incerto = null;
       if (erro.status === 403) { // fechou ou mudou de lote enquanto a pessoa preenchia
+        const antes = centavos;
         await conferirAberto();
+        if (total && centavos !== antes && !form.classList.contains('fechado')) {
+          aviso.textContent = 'O valor da camiseta mudou agora. Confira o total e envie de novo.';
+        }
         const novo = Lotes.atual(usadas);
         if (loteDoEnvio && novo?.numero !== loteDoEnvio && !form.classList.contains('fechado')) {
           aviso.textContent = `O ${loteDoEnvio}º lote acabou agora. ${novo ? `O Pix passou para ${Lotes.reais(novo.valor)}.` : 'O pagamento agora é em dinheiro, no dia.'} Confira e envie de novo.`;
@@ -439,7 +464,7 @@
   if (vagas) pintarVagas();
   if (Banco.pronto) {
     conferirAberto();
-    if (pagamento) setInterval(() => { if (!document.hidden && (!form.hidden || sucesso.classList.contains('pendente'))) conferirAberto(); }, 15000);
+    setInterval(() => { if (!document.hidden && (!form.hidden || sucesso.classList.contains('pendente'))) conferirAberto(); }, 15000);
   } else {
     // banco ainda não conectado: a inscrição vai até a tela de pagamento, sem enviar nada
     botao.disabled = !pagamento;

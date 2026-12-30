@@ -11,12 +11,12 @@
   <link rel="apple-touch-icon" href="assets/icones/apple-touch-icon.png">
   <link rel="manifest" href="site.webmanifest">
   <link rel="preload" href="assets/fonts/montserrat-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="css/style.css?v=20261230-12">
-  <link rel="stylesheet" href="css/formulario.css?v=20261230-12">
+  <link rel="stylesheet" href="css/style.css?v=20261230-13">
+  <link rel="stylesheet" href="css/formulario.css?v=20261230-13">
 </head>
 <body class="pagina-formulario">
 <header class="lateral">
-  <a class="lateral-logo" href="index.html"><img src="assets/logo-rebanhao.svg?v=20261230-12" width="551" height="248" alt="Rebanhão com Cristo, voltar ao início"></a>
+  <a class="lateral-logo" href="index.html"><img src="assets/logo-rebanhao.svg?v=20261230-13" width="551" height="248" alt="Rebanhão com Cristo, voltar ao início"></a>
   <!-- Quando o modelo da camiseta chegar: salve as fotos (fundo transparente) em assets/camiseta-frente.webp e
        assets/camiseta-verso.webp, apague a linha do cordeiro e tire este bloco do comentário.
   <div class="modelo">
@@ -24,7 +24,7 @@
     <figure><img src="assets/camiseta-verso.webp" alt="Verso da camiseta"><figcaption>Verso</figcaption></figure>
     <figure aria-hidden="true"><img src="assets/camiseta-frente.webp" alt=""><figcaption>Frente</figcaption></figure>
   </div> -->
-  <img class="lateral-cordeiro" src="assets/cordeiro.webp?v=20261230-12" width="532" height="1054" alt="">
+  <img class="lateral-cordeiro" src="assets/cordeiro.webp?v=20261230-13" width="532" height="1054" alt="">
 </header>
 <main>
   <form class="formulario" data-tabela="camisetas" data-fechado="Os pedidos de camiseta estão fechados no momento." novalidate>
@@ -66,25 +66,52 @@
 
     <div class="isca" aria-hidden="true"><label>Site <input name="site" tabindex="-1" autocomplete="off"></label></div>
 
+    <p class="total">Total <strong>Valor em breve</strong><small></small></p>
+
     <div class="termos">
       <h2>Seus dados</h2>
       <p>A RCC Palmas-Francisco Beltrão e o Grupo de Oração Jovem Guerreiros da Luz atuam de acordo com a Lei Geral de Proteção de Dados (LGPD), Lei nº 13.709/2018. Dessa forma, seus dados estarão seguros e não serão divulgados ou compartilhados. Eles são usados só pela equipe do Rebanhão, para organizar o retiro.</p>
     </div>
 
     <p class="aviso" role="alert"></p>
-    <button class="botao" type="submit">ENVIAR PEDIDO</button>
+    <button class="botao" type="submit">FINALIZAR PAGAMENTO</button>
   </form>
 
   <div class="sucesso" tabindex="-1" hidden>
-    <h1>Pedido recebido, <span class="primeiro-nome"></span>!</h1>
-    <p>A equipe vai combinar o pagamento e a entrega pelo telefone que você informou.</p>
+    <h1 class="falta" hidden>Falta o pagamento</h1>
+    <h1 class="pronta">Pedido recebido, <span class="primeiro-nome"></span>!</h1>
+    <div class="pagamentos"></div>
+    <p class="pronta">A equipe vai combinar a entrega pelo telefone que você informou.</p>
     <button class="botao outra" type="button">FAZER OUTRO PEDIDO</button>
     <a href="index.html">Voltar ao início</a>
   </div>
+  <template id="modelo-pix">
+    <div class="pagar">
+      <h2></h2>
+      <div class="falta-pagar">
+        <p class="reserva"></p>
+        <p class="passo">1. Copie a chave e faça o Pix pelo aplicativo do seu banco.</p>
+        <dl class="dados-pix">
+          <div><dt>Chave Pix</dt><dd class="chave"></dd></div>
+          <div><dt>Valor</dt><dd class="valor"></dd></div>
+          <div><dt>Quem recebe</dt><dd class="recebedor"></dd></div>
+        </dl>
+        <button class="botao copiar" type="button">COPIAR CHAVE PIX</button>
+        <p class="lembrete">Antes de confirmar, confira no aplicativo se o destinatário e o valor são esses mesmos.</p>
+        <p class="passo">2. Anexe o comprovante e envie o pedido. Se precisar sair para pagar, é só abrir esta página de novo neste aparelho.</p>
+      </div>
+      <p class="recebido" role="status"></p>
+      <p class="lembrete">Lembre-se de guardar seu comprovante, em caso de imprevistos.</p>
+      <label class="anexar"><input type="file" accept="image/*,application/pdf"><span>ANEXAR COMPROVANTE</span></label>
+      <p class="anexado" role="status"></p>
+      <p class="aviso" role="alert"></p>
+      <button class="botao concluir" type="button">ENVIAR PEDIDO</button>
+    </div>
+  </template>
 </main>
-<script src="js/config.js?v=20261230-12"></script>
-<script src="js/lotes.js?v=20261230-12"></script>
-<script src="js/banco.js?v=20261230-12"></script>
-<script src="js/formulario.js?v=20261230-12"></script>
+<script src="js/config.js?v=20261230-13"></script>
+<script src="js/lotes.js?v=20261230-13"></script>
+<script src="js/banco.js?v=20261230-13"></script>
+<script src="js/formulario.js?v=20261230-13"></script>
 </body>
 </html>

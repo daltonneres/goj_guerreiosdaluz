@@ -120,6 +120,9 @@ button:focus-visible { outline: 3px solid var(--claro); outline-offset: 3px; }
 .sucesso .anexado:empty { display: none; }
 .sucesso .pagar .concluir { margin: 14px 0 0; }
 .sucesso.pendente .outra { border: 2px solid var(--linha); background: none; font-size: 16px; }
+.total { margin: 0 0 28px; font-size: 17px; font-weight: 600; }
+.total strong { display: block; margin-top: 4px; font-size: 32px; font-weight: 900; letter-spacing: -.03em; line-height: 1.1; }
+.total small { display: block; margin-top: 6px; color: var(--apoio); font-size: 15px; font-weight: 500; }
 .termos { margin: 8px 0 28px; padding-top: 24px; border-top: 1px solid var(--linha); }
 .termos h2 { font-size: 17px; font-weight: 700; }
 .termos p { margin-top: 10px; color: var(--apoio); font-size: 15px; line-height: 1.55; }

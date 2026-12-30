@@ -49,13 +49,14 @@
     };
   }
 
-  const textoPagamento = (i) => `${i.pagamento === 'pix' ? 'Pix' : 'Dinheiro'} ${Lotes.reais(i.valor).replace(',00', '')}`;
+  // pedidos de camiseta são sempre no Pix
+  const textoPagamento = (i) => ('quantidade' in i ? (i.centavos ? `Pix ${Lotes.reais(i.centavos / 100).replace(',00', '')}` : '') : `${i.pagamento === 'pix' ? 'Pix' : 'Dinheiro'} ${Lotes.reais(i.valor).replace(',00', '')}`);
 
   // Para o administrador, o comprovante fica a um toque.
   function pagamentoNaTela(i) {
     const s = document.createElement('span');
     s.textContent = textoPagamento(i);
-    if (i.pagamento !== 'pix' || !Banco.ehAdmin()) return s;
+    if (!textoPagamento(i).startsWith('Pix') || !Banco.ehAdmin()) return s;
     if (!i.comprovante) {
       const falta = document.createElement('small');
       falta.className = 'sem';
@@ -145,7 +146,10 @@
       repetida: (i) => simplificar(i.nome) + i.data_nascimento,
     },
     camisetas: {
-      equipe: { colunas: ['Nome', 'Tamanho', 'Quantidade', 'Pago', 'Entregue'] },
+      equipe: {
+        colunas: ['Nome', 'Tamanho', 'Quantidade', 'Pago', 'Entregue'],
+        filtros: ['Todos os pedidos', 'Falta pagar', 'Pago, falta entregar', ...TAMANHOS.map((t) => 'Tamanho ' + t)],
+      },
       titulo: 'Camisetas',
       situacao: ['Pedidos de camiseta abertos', 'Pedidos de camiseta fechados'],
       alternar: ['Abrir pedidos', 'Fechar pedidos'],
@@ -158,17 +162,26 @@
         ['Quantidade', (p) => p.quantidade],
         ['Pago', (p) => simNao(p.pago), caixa('pago', 'Pago'), 'acao'],
         ['Entregue', (p) => simNao(p.entregue), caixa('entregue', 'Entregue'), 'acao'],
+        ['Pagamento', textoPagamento, pagamentoNaTela],
+        ['Valor', (p) => (p.centavos ? (p.centavos / 100).toFixed(2).replace('.', ',') : ''), null, 'so-planilha'],
+        ['Comprovante', (p) => simNao(p.comprovante), null, 'so-planilha'],
         ['Enviado em', (p) => quando(p.criado_em), null, 'so-planilha'],
       ],
       filtros: {
         'Todos os pedidos': () => true,
         'Falta pagar': (p) => !p.pago,
+        'Comprovante para conferir': (p) => p.comprovante && !p.pago,
+        'Sem comprovante': (p) => !p.comprovante && !p.pago,
         'Pago, falta entregar': (p) => p.pago && !p.entregue,
         ...Object.fromEntries(TAMANHOS.map((t) => ['Tamanho ' + t, (p) => p.tamanho === t])),
       },
       totais: (l) => [
         ['camisetas', somar(l)],
         ['pagas', somar(l.filter((p) => p.pago))],
+        ...(Banco.ehAdmin() ? [
+          ['reais recebidos', (l.filter((p) => p.pago).reduce((t, p) => t + (p.centavos || 0), 0) / 100).toLocaleString('pt-BR')],
+          ['comprovantes para conferir', contar(l, (p) => p.comprovante && !p.pago)],
+        ] : []),
         ...TAMANHOS.map((t) => ['tamanho ' + t, somar(l.filter((p) => p.tamanho === t))]),
       ],
     },
@@ -190,7 +203,7 @@
   function visao() {
     const tudo = ABAS[aba];
     if (Banco.ehAdmin()) return tudo;
-    const { colunas, filtros = Object.keys(tudo.filtros) } = tudo.equipe;
+    const { colunas, filtros } = tudo.equipe;
     return {
       ...tudo,
       busca: 'Buscar por nome',
@@ -214,6 +227,7 @@
     abertos = null;
     mostrarFotos();
     mostrarPix();
+    mostrarPreco();
     semInternet = false;
     mostrarRede();
     limparLista();
@@ -348,23 +362,24 @@
 
   const visor = $('.visor');
   async function verComprovante(i) {
+    const lista = aba;
     const corpo = $('.visor-corpo');
     const confirmar = $('.visor .confirmar');
     const baixarArquivo = $('.visor .guardar');
     let endereco = '';
     $('.visor h2').textContent = i.nome;
-    $('.visor-valor').textContent = `${textoPagamento(i)}, ${i.lote}º lote. Confira o valor, a data e quem recebeu.`;
+    $('.visor-valor').textContent = `${textoPagamento(i)}, ${i.lote ? `${i.lote}º lote` : `${i.quantidade} ${i.quantidade === 1 ? 'camiseta' : 'camisetas'}`}. Confira o valor, a data e quem recebeu.`;
     corpo.textContent = 'Carregando...';
     baixarArquivo.hidden = true;
     confirmar.hidden = i.pago;
     confirmar.onclick = () => {
-      gravar(Banco.marcar('inscricoes', i.id, 'pago', true), `Não foi possível salvar "Pago" de ${i.nome}. Tente de novo.`);
+      gravar(Banco.marcar(lista, i.id, 'pago', true), `Não foi possível salvar "Pago" de ${i.nome}. Tente de novo.`);
       visor.close();
     };
     visor.onclose = () => { URL.revokeObjectURL(endereco); corpo.replaceChildren(); };
     visor.showModal();
     try {
-      const arquivo = await Banco.comprovante(i);
+      const arquivo = await Banco.comprovante(lista, i);
       if (!visor.open || $('.visor h2').textContent !== i.nome) return;
       if (!arquivo) { corpo.textContent = 'O comprovante não foi encontrado.'; return; }
       endereco = URL.createObjectURL(arquivo);
@@ -429,7 +444,7 @@
   // Celular: cartões. Computador: uma pessoa por linha; a lista completa precisa de mais largura.
   function ajustarTela() {
     const completa = Banco.ehAdmin() && aba === 'inscricoes';
-    const estreita = window.innerWidth < (completa ? 1240 : 800);
+    const estreita = window.innerWidth < (completa ? 1240 : Banco.ehAdmin() ? 1000 : 800);
     painel.classList.toggle('cartoes', estreita);
     painel.classList.toggle('linhas', !estreita);
     painel.classList.toggle('pedidos', !estreita && aba === 'camisetas');
@@ -451,14 +466,25 @@
   let pixNaTela = null;
   function mostrarPix() {
     const { pix_chave: chave = '', pix_nome: nome = '' } = abertos || {};
-    $('.pix').hidden = !abertos || !Banco.ehAdmin() || aba !== 'inscricoes';
-    $('.pix summary').textContent = chave ? 'Pix das inscrições' : 'Pix das inscrições: falta cadastrar';
+    $('.pix').hidden = !abertos || !Banco.ehAdmin();
+    $('.pix summary').textContent = chave ? 'Chave Pix' : 'Chave Pix: falta cadastrar';
     const agora = abertos && chave + ' ' + nome;
     if (agora === pixNaTela) return;
     if (pixNaTela === null) $('.pix').open = !chave;
     pixNaTela = agora;
     $('.pix [name=chave]').value = chave;
     $('.pix [name=nome]').value = nome;
+  }
+
+  let precoNaTela = null;
+  function mostrarPreco() {
+    const preco = abertos ? abertos.camiseta_centavos || 0 : null;
+    $('.preco').hidden = !abertos || !Banco.ehAdmin() || aba !== 'camisetas';
+    $('.preco summary').textContent = preco ? `Valor da camiseta: ${Lotes.reais(preco / 100)}` : 'Valor da camiseta: falta cadastrar';
+    if (preco === precoNaTela) return;
+    if (precoNaTela === null) $('.preco').open = !preco;
+    precoNaTela = preco;
+    $('.preco input').value = preco ? (preco / 100).toFixed(2).replace('.', ',') : '';
   }
 
   // CPF, CNPJ e telefone ficam só com números (e o +55, se tiver). E-mail e chave aleatória ficam como estão.
@@ -471,6 +497,7 @@
   function mostrarSituacao() {
     mostrarFotos();
     mostrarPix();
+    mostrarPreco();
     const { situacao, alternar } = ABAS[aba];
     const aberta = Boolean(abertos?.[aba]);
     $('.situacao').classList.toggle('aberta', aberta);
@@ -573,7 +600,12 @@
     const acao = $('.alternar').textContent;
     const abrindo = !abertos[aba];
     const tiraFotos = aba === 'inscricoes' && abrindo && abertos.fotos;
-    const semPix = aba === 'inscricoes' && abrindo && !abertos.pix_chave;
+    const semPix = abrindo && !abertos.pix_chave;
+    aviso.textContent = '';
+    if (aba === 'camisetas' && abrindo && (semPix || !abertos.camiseta_centavos)) {
+      aviso.textContent = `Antes de abrir os pedidos, cadastre ${semPix ? 'a chave Pix' : ''}${semPix && !abertos.camiseta_centavos ? ' e ' : ''}${abertos.camiseta_centavos ? '' : 'o valor da camiseta'}.`;
+      return;
+    }
     if (!confirm(`${acao}? O site muda para todos na hora.${tiraFotos ? ' O link das fotos sai da página inicial.' : ''}${semPix ? ' Atenção: a chave Pix ainda não foi cadastrada, e quem escolher Pix não vai conseguir pagar.' : ''}`)) return;
     gravar(Banco.mudarSite({ [aba]: abrindo, ...(tiraFotos && { fotos: '' }) }), 'Não foi possível mudar. Tente de novo.');
   });
@@ -586,7 +618,7 @@
       aviso.textContent = 'Confira a chave Pix: CPF, CNPJ, e-mail, chave aleatória ou telefone com +55 e DDD.';
     } else if (nome.length < 3) {
       aviso.textContent = 'Escreva o nome de quem recebe.';
-    } else if (confirm(`O dinheiro das inscrições vai para:\n\nChave: ${chave}\nNome: ${nome}\n\nEstá certo?`)) {
+    } else if (confirm(`O dinheiro das inscrições e das camisetas vai para:\n\nChave: ${chave}\nNome: ${nome}\n\nEstá certo?`)) {
       const botao = $('.pix button');
       await gravar(Banco.mudarSite({ pix_chave: chave, pix_nome: nome }), 'Não foi possível salvar o Pix. Tente de novo.');
       if (aviso.textContent) return;
@@ -594,6 +626,18 @@
       botao.textContent = 'Pix salvo';
       setTimeout(() => { botao.textContent = 'Salvar Pix'; }, 3000);
     }
+  });
+  $('.preco form').addEventListener('submit', async (evento) => {
+    evento.preventDefault();
+    const texto = $('.preco input').value.replace(/R\$|\s/g, '').replace('.', ',');
+    const centavos = /^\d{1,3}(,\d{2})?$/.test(texto) ? Math.round(Number(texto.replace(',', '.')) * 100) : 0;
+    aviso.textContent = '';
+    if (!centavos) { aviso.textContent = 'Confira o valor da camiseta: escreva como 45 ou 45,00.'; return; }
+    if (!confirm(`Cada camiseta vai custar ${Lotes.reais(centavos / 100)}. Está certo?`)) return;
+    await gravar(Banco.mudarSite({ camiseta_centavos: centavos }), 'Não foi possível salvar o valor. Tente de novo.');
+    if (aviso.textContent) return;
+    $('.preco button').textContent = 'Valor salvo';
+    setTimeout(() => { $('.preco button').textContent = 'Salvar valor'; }, 3000);
   });
   $('.fotos form').addEventListener('submit', (evento) => {
     evento.preventDefault();

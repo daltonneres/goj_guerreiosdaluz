@@ -17,14 +17,14 @@
       pessoa('Elisa Exemplo', 'feminino', '2004-01-17', 'Francisco Beltrão', { ja_participou: false }),
     ],
     camisetas: [
-      { nome: 'Ana Exemplo', telefone: '46900000000', tamanho: 'M', quantidade: 1, pago: true, entregue: false },
-      { nome: 'Bruno Exemplo', telefone: '46900000000', tamanho: 'G', quantidade: 3, pago: false, entregue: false },
+      { nome: 'Ana Exemplo', telefone: '46900000000', tamanho: 'M', quantidade: 1, centavos: 4500, comprovante: true, pago: true, entregue: false },
+      { nome: 'Bruno Exemplo', telefone: '46900000000', tamanho: 'G', quantidade: 3, centavos: 13500, comprovante: true, pago: false, entregue: false },
     ],
   };
   for (const [nome, linhas] of Object.entries(listas)) {
     linhas.forEach((l, i) => { l.id = nome + i; l.criado_em = new Date(Date.now() - i * 3600000).toISOString(); });
   }
-  const situacao = { inscricoes: true, camisetas: false };
+  const situacao = { inscricoes: true, camisetas: false, pix_chave: 'exemplo@example.com', pix_nome: 'Nome de Exemplo', camiseta_centavos: 4500 };
   const ouvintes = { inscricoes: null, camisetas: null, situacao: null };
   let admin = false;
 
@@ -51,7 +51,7 @@
       listas[lista] = listas[lista].filter((l) => l.id !== id);
       avisar(lista);
     },
-    async comprovante({ nome, valor }) {
+    async comprovante(lista, { nome, valor, centavos }) {
       const tela = document.createElement('canvas');
       tela.width = 600;
       tela.height = 760;
@@ -60,7 +60,7 @@
       p.fillRect(0, 0, 600, 760);
       p.fillStyle = '#070707';
       p.font = '600 34px Montserrat, Arial';
-      ['Comprovante de exemplo', nome, Lotes.reais(valor)].forEach((t, i) => p.fillText(t, 48, 120 + i * 70));
+      ['Comprovante de exemplo', nome, Lotes.reais(valor || centavos / 100)].forEach((t, i) => p.fillText(t, 48, 120 + i * 70));
       return new Promise((r) => tela.toBlob(r, 'image/jpeg'));
     },
     async acompanharSituacao(aoReceber) {

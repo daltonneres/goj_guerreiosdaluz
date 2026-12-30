@@ -70,7 +70,7 @@
 .linhas .lista { margin-top: 6px; border-top: 1px solid rgb(253 238 238 / 22%); }
 .linhas .lista tr { display: grid; grid-template-columns: max(180px, 20%) 130px 136px minmax(0, 1fr) 90px; column-gap: 14px; align-items: center; min-height: 62px; padding: 7px 12px; border-bottom: 1px solid rgb(253 238 238 / 22%); }
 .linhas.equipe .lista tr { grid-template-columns: max(180px, 20%) 130px 136px 120px minmax(0, 1fr); }
-.linhas.pedidos .lista tr { grid-template-columns: max(180px, 20%) 130px 136px 70px minmax(0, 1fr) 60px; }
+.linhas.pedidos .lista tr { grid-template-columns: max(180px, 20%) 130px 136px 70px 90px minmax(0, 1fr) 60px; }
 .linhas.pedidos.equipe .lista tr { grid-template-columns: max(180px, 20%) 130px 136px 70px minmax(0, 1fr); }
 .linhas.completa .lista tr { grid-template-columns: 20% 130px 136px 150px 160px minmax(0, 1fr) 80px; }
 .linhas .lista tbody tr:hover { background: var(--campo); }
@@ -83,6 +83,7 @@
 .linhas .lista td:not(:first-child, .acao, .fim)::before { content: attr(data-coluna); display: block; color: var(--apoio); font-size: 12px; font-weight: 500; }
 .linhas .lista [data-coluna="Tamanho"], .linhas .lista [data-coluna="Quantidade"] { font-weight: 700; }
 .painel.linhas .lista [data-coluna="Quantidade"] { grid-column: 5; }
+.painel.pedidos .lista [data-coluna="Pagamento"] { grid-column: 6; }
 .painel.linhas .lista [data-coluna="Restrição alimentar"], .painel.completa .lista [data-coluna="Telefone"] { grid-column: 5; }
 .painel.completa .lista [data-coluna="Responsável"] { grid-row: 2; grid-column: 5; padding-top: 6px; }
 .painel.completa .lista [data-coluna="Restrição alimentar"] { grid-column: 6; }
@@ -110,7 +111,7 @@
 .ajuste input:read-only { color: var(--apoio); }
 .ajuste label { flex: 1 1 260px; max-width: 420px; font-weight: 600; }
 .ajuste label input { display: block; width: 100%; margin-top: 6px; }
-.pix button { align-self: flex-end; height: 44px; }
+.pix button, .preco button { align-self: flex-end; height: 44px; }
 .ajuste p { margin-top: 8px; color: var(--apoio); font-size: 14px; line-height: 1.45; }
 
 /* Tela estreita: um cartão por pessoa, com botões grandes para marcar.
