@@ -59,6 +59,7 @@ section, .rodape { position: relative; }
 .hero > .hero-texto > .botao-inscricao { order: 3; }
 .hero-texto { display: contents; }
 .hero-texto h1 { width: min(78vw, 420px); }
+.logo-vivo { display: block; width: 100%; height: auto; overflow: visible; }
 .hero-data { margin-top: 24px; color: var(--laranja); font-size: clamp(23px, 6.8vw, 38px); font-weight: 300; letter-spacing: -.05em; }
 .hero-data strong { font-weight: 900; }
 .hero-local { margin-top: 6px; font-size: clamp(10.5px, 3vw, 16px); font-weight: 700; letter-spacing: -.02em; }
@@ -186,6 +187,7 @@ section, .rodape { position: relative; }
 
 /* Abertura: o cordeiro sai devagar do escuro, chegando perto; depois entram os textos */
 @keyframes sair-do-escuro { from { opacity: 0; scale: 1.12; filter: blur(10px); } }
+@keyframes subir { from { opacity: 0; translate: 0 36px; } }
 @keyframes entrar { from { opacity: 0; translate: 0 14px; } }
 /* Botão: um reflexo de luz atravessa e descansa */
 @keyframes reflexo { from { background-position: 220% 0; } 28%, to { background-position: -120% 0; } }
@@ -221,6 +223,15 @@ section, .rodape { position: relative; }
   /* no celular, cronômetro e botão esperam a pessoa descer */
   .hero-texto > .espera { opacity: 0; animation: none; }
   .hero-texto > .acesa.acesa { animation-delay: .1s, 1s; }
+
+  /* o resto da página surge quando a pessoa chega nele */
+  .oculta { opacity: 0; }
+  .surge { animation: subir .9s var(--saida) backwards; }
+  .sobre h2.surge { animation-name: entrar; }
+  .tema-simbolo.surge { animation: surgir 1s var(--saida) backwards; }
+  .tema-frase.surge, .playlist-frase.surge, .logo-goj.surge { animation-delay: .15s; }
+  .tema cite.surge, .playlist-selo.surge, .logo-rcc.surge { animation-delay: .3s; }
+  .playlist-celular.surge { animation-delay: .2s; }
 
   .faixa p { animation: passar 14s linear infinite; }
   .em-breve > span { animation: passar 2.4s linear infinite; }

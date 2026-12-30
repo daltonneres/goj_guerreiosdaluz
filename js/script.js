@@ -22,6 +22,20 @@
   document.addEventListener('visibilitychange', conferir);
 })();
 
+// O resto da página surge conforme a pessoa desce. Sem este código, tudo aparece normalmente.
+(function () {
+  if (!window.IntersectionObserver) return;
+  const olho = new IntersectionObserver((itens) => itens.forEach(({ isIntersecting, target }) => {
+    if (!isIntersecting) return;
+    olho.unobserve(target);
+    target.classList.replace('oculta', 'surge');
+  }), { threshold: .15 });
+  document.querySelectorAll('.camiseta h2, .camiseta .botao-pedido, .tema-simbolo, .tema-frase, .tema cite, .sobre h2, .sobre-texto p, .playlist > *, .rodape > *').forEach((e) => {
+    e.classList.add('oculta');
+    olho.observe(e);
+  });
+})();
+
 // As camisetas acendem quando aparecem na tela; no celular, o cronômetro e o botão também
 (function () {
   if (!window.IntersectionObserver) return;
