@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Camiseta | Rebanhão com Cristo 2027</title>
+  <meta name="description" content="Peça a camiseta oficial do Rebanhão com Cristo 2027.">
+  <meta name="theme-color" content="#070707">
+  <link rel="icon" href="favicon.ico" sizes="32x32">
+  <link rel="icon" href="assets/icones/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="assets/icones/apple-touch-icon.png">
+  <link rel="manifest" href="site.webmanifest">
+  <link rel="preload" href="assets/fonts/montserrat-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/style.css?v=20261230-19">
+  <link rel="stylesheet" href="css/formulario.css?v=20261230-19">
+</head>
+<body class="pagina-formulario">
+<header class="lateral">
+  <a class="lateral-logo" href="index.html"><img src="assets/logo-rebanhao.svg?v=20261230-19" width="551" height="248" alt="Rebanhão com Cristo, voltar ao início"></a>
+  <!-- Quando o modelo da camiseta chegar: salve as fotos (fundo transparente) em assets/camiseta-frente.webp e
+       assets/camiseta-verso.webp, apague a linha do cordeiro e tire este bloco do comentário.
+  <div class="modelo">
+    <figure><img src="assets/camiseta-frente.webp" alt="Frente da camiseta"><figcaption>Frente</figcaption></figure>
+    <figure><img src="assets/camiseta-verso.webp" alt="Verso da camiseta"><figcaption>Verso</figcaption></figure>
+    <figure aria-hidden="true"><img src="assets/camiseta-frente.webp" alt=""><figcaption>Frente</figcaption></figure>
+  </div> -->
+  <img class="lateral-cordeiro" src="assets/cordeiro.webp?v=20261230-19" width="532" height="1054" alt="">
+</header>
+<main>
+  <form class="formulario" data-tabela="camisetas" data-fechado="Os pedidos de camiseta estão fechados no momento." novalidate>
+    <a class="voltar" href="index.html">Voltar ao início</a>
+    <h1>Peça sua camiseta</h1>
+    <p class="intro">Camiseta oficial do Rebanhão com Cristo 2027.</p>
+
+    <div class="campo" data-tipo="nome" data-vazio="Escreva seu nome completo.">
+      <label for="nome">Nome completo</label>
+      <input id="nome" name="nome" autocomplete="name" maxlength="120">
+      <p class="erro"></p>
+    </div>
+
+    <div class="campo" data-tipo="telefone" data-vazio="Escreva seu telefone.">
+      <label for="telefone">Telefone</label>
+      <input id="telefone" name="telefone" type="tel" inputmode="numeric" maxlength="20" placeholder="(46) 99999-0000" autocomplete="tel-national">
+      <p class="erro"></p>
+    </div>
+
+    <fieldset class="campo" data-tipo="opcao" data-vazio="Escolha o tamanho.">
+      <legend>Tamanho</legend>
+      <div class="opcoes">
+        <label><input type="radio" name="tamanho" value="PP"><span>PP</span></label>
+        <label><input type="radio" name="tamanho" value="P"><span>P</span></label>
+        <label><input type="radio" name="tamanho" value="M"><span>M</span></label>
+        <label><input type="radio" name="tamanho" value="G"><span>G</span></label>
+        <label><input type="radio" name="tamanho" value="GG"><span>GG</span></label>
+        <label><input type="radio" name="tamanho" value="XG"><span>XG</span></label>
+      </div>
+      <p class="erro"></p>
+    </fieldset>
+
+    <div class="campo" data-tipo="numero" data-vazio="Escolha a quantidade.">
+      <label for="quantidade">Quantidade</label>
+      <p class="ajuda">Para tamanhos diferentes, faça um pedido para cada.</p>
+      <input id="quantidade" name="quantidade" type="number" inputmode="numeric" min="1" value="1">
+      <p class="erro"></p>
+    </div>
+
+    <div class="isca" aria-hidden="true"><label>Site <input name="site" tabindex="-1" autocomplete="off"></label></div>
+
+    <p class="total">Total <strong>Valor em breve</strong><small></small></p>
+
+    <div class="termos">
+      <h2>Seus dados</h2>
+      <p>A RCC da Diocese de Palmas e Francisco Beltrão e o Grupo de Oração Jovem Guerreiros da Luz atuam de acordo com a Lei Geral de Proteção de Dados (LGPD), Lei nº 13.709/2018. Dessa forma, seus dados estarão seguros e não serão divulgados ou compartilhados. Eles são usados só pela equipe do Rebanhão, para organizar o retiro.</p>
+    </div>
+
+    <p class="aviso" role="alert"></p>
+    <button class="botao" type="submit">FINALIZAR PAGAMENTO</button>
+  </form>
+
+  <div class="sucesso" tabindex="-1" hidden>
+    <h1 class="falta" hidden>Falta o pagamento</h1>
+    <h1 class="pronta">Pedido recebido, <span class="primeiro-nome"></span>!</h1>
+    <div class="pagamentos"></div>
+    <p class="pronta">A equipe vai combinar a entrega pelo telefone que você informou.</p>
+    <button class="botao outra" type="button">FAZER OUTRO PEDIDO</button>
+    <a href="index.html">Voltar ao início</a>
+  </div>
+  <template id="modelo-pix">
+    <div class="pagar">
+      <h2></h2>
+      <div class="falta-pagar">
+        <p class="reserva"></p>
+        <p class="passo">1. Copie a chave e faça o Pix pelo aplicativo do seu banco.</p>
+        <dl class="dados-pix">
+          <div><dt>Chave Pix</dt><dd class="chave"></dd></div>
+          <div><dt>Valor</dt><dd class="valor"></dd></div>
+          <div><dt>Quem recebe</dt><dd class="recebedor"></dd></div>
+        </dl>
+        <button class="botao copiar" type="button">COPIAR CHAVE PIX</button>
+        <p class="lembrete">Antes de confirmar, confira no aplicativo se o destinatário e o valor são esses mesmos.</p>
+        <p class="passo">2. Anexe o comprovante e envie o pedido. Se precisar sair para pagar, é só abrir esta página de novo neste aparelho.</p>
+      </div>
+      <p class="recebido" role="status"></p>
+      <p class="lembrete">Lembre-se de guardar seu comprovante, em caso de imprevistos.</p>
+      <label class="anexar"><input type="file" accept="image/*,application/pdf"><span>ANEXAR COMPROVANTE</span></label>
+      <p class="anexado" role="status"></p>
+      <p class="aviso" role="alert"></p>
+      <button class="botao concluir" type="button">ENVIAR PEDIDO</button>
+    </div>
+  </template>
+</main>
+<script src="js/config.js?v=20261230-19"></script>
+<script src="js/lotes.js?v=20261230-19"></script>
+<script src="js/banco.js?v=20261230-19"></script>
+<script src="js/formulario.js?v=20261230-19"></script>
+<script src="js/logo.js?v=20261230-19"></script>
+</body>
+</html>

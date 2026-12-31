@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Rebanhão com Cristo 2027 | Guerreiros da Luz</title>
+  <meta name="description" content="06 e 07 de fevereiro de 2027. Retiro de carnaval para jovens e adolescentes, organizado pelo Grupo de Oração Jovem Guerreiros da Luz, em Dois Vizinhos.">
+  <meta name="theme-color" content="#070707">
+  <link rel="icon" href="favicon.ico" sizes="32x32">
+  <link rel="icon" href="assets/icones/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="assets/icones/apple-touch-icon.png">
+  <link rel="manifest" href="site.webmanifest">
+  <meta property="og:title" content="Rebanhão com Cristo 2027">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="pt_BR">
+  <link rel="preload" href="assets/fonts/montserrat-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/style.css?v=20261230-19">
+</head>
+<body>
+<main>
+
+  <!-- 1. ABERTURA: data, local e inscrição -->
+  <section class="hero">
+    <!-- LOGO: quando chegar a versão final, salve por cima de assets/logo-rebanhao.svg e ela muda no site inteiro -->
+    <img class="hero-cordeiro" src="assets/cordeiro.webp?v=20261230-19" width="532" height="1054" alt="" fetchpriority="high">
+    <div class="hero-texto">
+      <h1><img src="assets/logo-rebanhao.svg?v=20261230-19" width="551" height="248" alt="Rebanhão com Cristo"></h1>
+      <p class="hero-data">06 &amp; 07 DE <strong>FEVEREIRO</strong></p>
+      <p class="hero-local">PARÓQUIA IMACULADA CONCEIÇÃO - DOIS VIZINHOS</p>
+      <!-- CRONÔMETRO: conta até data-inicio, às 7h do dia 06/02 -->
+      <div class="cronometro" role="timer" aria-label="Contagem regressiva para o Rebanhão" data-inicio="2027-02-06T07:00:00-03:00" data-fim="2027-02-08T00:00:00-03:00" hidden></div>
+      <!-- O texto e a faixa "EM BREVE" mudam sozinhos (js/script.js): inscrições abertas, fechadas, encerradas e fotos -->
+      <a class="botao-inscricao" href="inscricao.html"><span class="rotulo">FAÇA SUA INSCRIÇÃO</span><span class="em-breve" hidden><span>EM BREVE</span></span></a>
+    </div>
+  </section>
+
+  <!-- 2. CAMISETA: o botão de pedido liga sozinho quando o administrador abre os pedidos no painel.
+       Quando o modelo oficial chegar, salve a foto em assets/camiseta.webp e troque o <svg>...</svg> por:
+          <img class="camiseta-foto" src="assets/camiseta.webp" alt="Camiseta oficial do Rebanhão com Cristo 2027"> -->
+  <section class="camiseta">
+    <h2>CAMISETA OFICIAL</h2>
+    <svg class="camiseta-foto" viewBox="0 0 1188 936" role="img" aria-label="Silhueta de duas camisetas com pontos de interrogação: o modelo ainda não foi revelado">
+      <image href="assets/camisetas-suspense.webp?v=20261230-19" width="1188" height="936"/>
+      <g transform="translate(390 540) rotate(-13)"><text>?</text></g>
+      <g transform="translate(762 560) rotate(9)"><text>?</text></g>
+    </svg>
+    <a class="botao-pedido" href="camiseta.html" hidden>FAÇA SEU PEDIDO</a>
+    <button class="botao-pedido" type="button" disabled>FAÇA SEU PEDIDO<span class="em-breve"><span>EM BREVE</span></span></button>
+  </section>
+
+  <!-- 3. TEMA: quando o emblema chegar, salve em assets/emblema.png e troque
+       a linha <p class="tema-simbolo">...</p> por: <img class="tema-emblema" src="assets/emblema.png" alt=""> -->
+  <section class="tema">
+    <blockquote>
+      <p class="tema-simbolo" aria-hidden="true">A<br>Ω</p>
+      <div>
+        <p class="tema-frase">“EU SOU O ALFA<br>E O ÔMEGA,<br>O PRINCÍPIO<br>E O FIM”</p>
+        <!-- Referência bíblica: falta confirmar -->
+        <cite>APOCALIPSE 21,6</cite>
+      </div>
+    </blockquote>
+  </section>
+
+  <!-- 4. SOBRE O RETIRO -->
+  <section class="sobre">
+    <h2><img src="assets/logo-rebanhao.svg?v=20261230-19" width="551" height="248" alt="Sobre o Rebanhão com Cristo" loading="lazy"></h2>
+    <div class="sobre-texto">
+      <p>É hora de preparar o coração! O Rebanhão com Cristo 2027 está chegando para mais uma edição!</p>
+      <p>Promovido pelo Grupo de Oração Jovem Guerreiros da Luz e pela Renovação Carismática Católica da Diocese de Palmas e Francisco Beltrão, nosso retiro de Carnaval chega ao seu aniversário de 15 anos, reunindo jovens e adolescentes para viver o sobrenatural na presença do Senhor!</p>
+      <p>Nos dias 06 e 07 de fevereiro de 2027, você tem um encontro marcado com a gente!</p>
+    </div>
+  </section>
+
+  <!-- 5. PLAYLIST: para trocar, mude o link do Spotify em data-playlist -->
+  <section class="playlist">
+    <h2>PLAYLIST OFICIAL</h2>
+    <p class="playlist-frase">COM AS MÚSICAS QUE MARCARAM A <strong>HISTÓRIA DO GUERREIROS DA LUZ.</strong></p>
+    <p class="playlist-selo">MAIS DE 12H DE MÚSICAS!</p>
+    <div class="playlist-player" data-playlist="https://open.spotify.com/playlist/35Y7xBTKI39yjpzJyZrbEd">
+      <img src="assets/playlist-spotify.webp" width="564" height="331" loading="lazy"
+           alt="Playlist Firelist Guerreiros da Luz no Spotify. Primeiras músicas: Chamado Irresistível, Fogo Subterrâneo e Reaviva.">
+    </div>
+    <img class="playlist-celular" src="assets/playlist-celular.webp?v=20261230-19" width="793" height="1335" alt="" loading="lazy">
+  </section>
+
+</main>
+
+<!-- 6. RODAPÉ -->
+<footer>
+  <!-- Faixa que passa: o texto é repetido sozinho pelo script.js -->
+  <div class="faixa"><p>REBANHÃO COM CRISTO <span>|</span> GOJ GUERREIROS DA LUZ <span>|</span></p></div>
+  <div class="rodape">
+    <h2>REALIZAÇÃO</h2>
+    <!-- O logo leva ao painel da equipe -->
+    <a class="logo-goj" href="painel/index.html"><img src="assets/logo-guerreiros-da-luz.svg" width="185" height="185" alt="Grupo de Oração Jovem Guerreiros da Luz: painel da equipe" loading="lazy"></a>
+    <img class="logo-rcc" src="assets/logo-rcc.webp" width="418" height="344" alt="Renovação Carismática Católica, Diocese de Palmas e Francisco Beltrão" loading="lazy">
+    <div class="redes">
+      <a href="https://www.instagram.com/goj.guerreiros" target="_blank" rel="noopener" aria-label="Instagram do Guerreiros da Luz">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4.2"/><circle class="cheio" cx="17.2" cy="6.8" r="1.2"/></svg>
+      </a>
+      <!-- WHATSAPP: quando confirmarem, coloque o link em href (ex.: https://wa.me/5546999990000 ou o convite do grupo) e apague a palavra hidden -->
+      <a href="" target="_blank" rel="noopener" aria-label="WhatsApp do Guerreiros da Luz" hidden>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 20.5l1.3-4.6a8.6 8.6 0 1 1 3.3 3.3z"/><path class="cheio" d="M8.9 7.3c.3 0 .5 0 .7.4l.8 1.8c.1.3 0 .5-.1.7l-.7.9c.7 1.4 1.8 2.4 3.3 3.1l.9-1c.2-.2.4-.3.7-.2l1.8.9c.3.1.4.3.4.6-.1 1.2-1.1 2.1-2.3 2.1-3.5-.3-7-3.700-7.300-7.200 0-1 .8-2.100 1.800-2.100z"/></svg>
+      </a>
+    </div>
+  </div>
+</footer>
+
+<script src="js/cronometro.js?v=20261230-19" defer></script>
+<script src="js/config.js?v=20261230-19" defer></script>
+<script src="js/banco.js?v=20261230-19" defer></script>
+<script src="js/script.js?v=20261230-19" defer></script>
+<script src="js/logo.js?v=20261230-19" defer></script>
+</body>
+</html>

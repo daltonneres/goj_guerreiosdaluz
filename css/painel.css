@@ -1,0 +1,209 @@
+.login { max-width: 408px; margin: 0 auto; padding: 12vh 24px 48px; }
+.login > img { width: 200px; margin-bottom: 32px; }
+.login h1 { margin-bottom: 28px; font-size: 32px; }
+.login label { display: block; margin-bottom: 8px; font-size: 16px; font-weight: 600; }
+.login input { margin-bottom: 20px; }
+
+.topo { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; padding: 16px max(24px, (100vw - 1600px) / 2 + 24px); border-bottom: 1px solid rgb(253 238 238 / 18%); }
+.topo > img { width: 96px; }
+.abas { display: flex; gap: 4px; }
+.abas button { min-height: 44px; padding: 0 16px; border: 0; border-bottom: 3px solid transparent; background: none; color: var(--apoio); font: 600 16px "Montserrat", Arial, sans-serif; cursor: pointer; }
+.abas [aria-current] { border-color: var(--laranja); color: var(--claro); }
+.sair { margin-left: auto; }
+
+.simples { min-height: 44px; padding: 0 16px; border: 2px solid var(--linha); border-radius: 10px; background: none; color: var(--claro); font: 600 15px "Montserrat", Arial, sans-serif; cursor: pointer; }
+.simples:disabled { opacity: .5; cursor: default; }
+
+.painel main { max-width: 1600px; margin: 0 auto; padding: 28px 24px 72px; }
+.titulo { font-size: 32px; }
+.situacao { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; min-height: 44px; margin-top: 12px; font-size: 16px; font-weight: 600; }
+.situacao.aberta span { color: var(--laranja); }
+
+.totais { display: flex; flex-wrap: wrap; gap: 16px 40px; margin: 20px 0 28px; }
+.totais div { display: flex; flex-direction: column-reverse; }
+.totais dt { color: var(--apoio); font-size: 14px; }
+.totais dd { font-size: 28px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.totais div:first-child dd { color: var(--laranja); }
+
+.ferramentas { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 16px; }
+.ferramentas .busca, .ferramentas .filtro { height: 44px; border-radius: 10px; font-size: 16px; }
+.ferramentas .busca { flex: 1 1 240px; width: auto; }
+.ferramentas .filtro { flex: 0 1 230px; width: auto; }
+.contagem { margin-bottom: 8px; color: var(--apoio); font-size: 14px; }
+
+.lista { width: 100%; border-collapse: collapse; font-size: 15px; line-height: 1.4; }
+.lista th { padding: 10px 12px 10px 0; border-bottom: 2px solid var(--linha); color: var(--apoio); font-size: 13px; font-weight: 600; text-align: left; vertical-align: bottom; }
+.lista td { padding: 12px 12px 12px 0; border-bottom: 1px solid rgb(253 238 238 / 12%); vertical-align: top; }
+.lista td:first-child, .lista [data-coluna="Restrição alimentar"], .lista [data-coluna="Cidade"] { overflow-wrap: anywhere; }
+.lista td:first-child { min-width: 150px; }
+.lista thead td { border-bottom: 2px solid var(--linha); }
+.lista td:first-child { font-weight: 700; }
+.lista .numero { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.lista small { display: block; color: var(--laranja); font-size: 13px; font-weight: 600; }
+.marcar { display: inline-flex; align-items: center; min-height: 32px; cursor: pointer; }
+.marcar span { display: none; }
+.marcar input { width: 24px; height: 24px; accent-color: var(--laranja); cursor: pointer; }
+.mais { display: none; }
+.apagar { padding: 4px 0; border: 0; background: none; color: var(--vermelho); font: 600 14px "Montserrat", Arial, sans-serif; text-decoration: underline; cursor: pointer; }
+
+.login input { height: 64px; font-size: 28px; letter-spacing: .4em; text-align: center; }
+
+/* ---------- Computador ---------- */
+.painel .totais:empty { display: none !important; }
+.painel:not(.cartoes) main { display: flex; flex-wrap: wrap; align-items: center; padding-top: 24px; }
+.painel:not(.cartoes) main > * { flex: 0 0 100%; min-width: 0; }
+.painel:not(.cartoes) .titulo { flex: 1 1 auto; font-size: 30px; }
+.painel:not(.cartoes) .situacao { flex: 0 0 auto; margin: 0; }
+.painel:not(.cartoes) .totais { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 0; margin: 18px 0 0; padding: 14px 0; border: solid rgb(253 238 238 / 18%); border-width: 1px 0; }
+.painel:not(.cartoes) .totais div { justify-content: flex-end; padding: 0 8px 0 16px; border-left: 1px solid rgb(253 238 238 / 18%); }
+.painel:not(.cartoes) .totais div:first-child { padding-left: 0; border: 0; }
+.painel:not(.cartoes) .ferramentas { margin: 18px 0 12px; }
+@media (max-width: 899px) {
+  .painel:not(.cartoes) .totais div { padding: 0 4px 0 8px; }
+  .painel:not(.cartoes) .totais dt { font-size: 12px; }
+}
+
+/* a mesma lista em todas as telas: uma pessoa por linha, com as marcações logo ao lado do nome.
+   O painel.js liga "linhas" no computador e "completa" nas inscrições do administrador */
+.linhas .lista, .linhas .lista tbody { display: block; }
+.linhas .lista thead { display: none; }
+.linhas .lista { margin-top: 6px; border-top: 1px solid rgb(253 238 238 / 22%); }
+.linhas .lista tr { display: grid; grid-template-columns: max(180px, 20%) 130px 136px minmax(0, 1fr) 90px; column-gap: 14px; align-items: center; min-height: 62px; padding: 7px 12px; border-bottom: 1px solid rgb(253 238 238 / 22%); }
+.linhas.equipe .lista tr { grid-template-columns: max(180px, 20%) 130px 136px 150px minmax(0, 1fr); }
+.linhas.pedidos .lista tr { grid-template-columns: max(180px, 20%) 130px 136px 70px 90px minmax(0, 1fr) 60px; }
+.linhas.pedidos.equipe .lista tr { grid-template-columns: max(180px, 20%) 130px 136px 70px 90px minmax(0, 1fr); }
+.linhas.completa .lista tr { grid-template-columns: 20% 130px 136px 150px 160px minmax(0, 1fr) 80px; }
+.linhas .lista tbody tr:hover { background: var(--campo); }
+.painel.linhas .lista td { grid-row: 1; grid-column: 4; min-width: 0; padding: 0; border: 0; overflow-wrap: anywhere; }
+.painel.linhas .lista td:first-child { grid-column: 1; font-size: 17px; line-height: 1.25; }
+.painel.linhas .lista .acao { grid-column: 3; }
+.painel.linhas .lista [data-coluna="Pago"] { grid-column: 2; }
+.painel.linhas .lista .fim { grid-column: -2; text-align: right; }
+.linhas .lista td:empty, .linhas .lista tr:not(.aberta) .extra { display: none; }
+.linhas .lista td:not(:first-child, .acao, .fim)::before { content: attr(data-coluna); display: block; color: var(--apoio); font-size: 12px; font-weight: 500; }
+.linhas .lista [data-coluna="Tamanho"], .linhas .lista [data-coluna="Quantidade"] { font-weight: 700; }
+.painel.linhas .lista [data-coluna="Quantidade"] { grid-column: 5; }
+.painel.pedidos .lista [data-coluna="Pagamento"] { grid-column: 6; }
+.painel.linhas .lista [data-coluna="Restrição alimentar"], .painel.completa .lista [data-coluna="Telefone"] { grid-column: 5; }
+.painel.completa .lista [data-coluna="Responsável"] { grid-row: 2; grid-column: 5; padding-top: 6px; }
+.painel.completa .lista [data-coluna="Restrição alimentar"] { grid-column: 6; }
+.painel.completa .lista td.extra { grid-row: 3; padding: 10px 0 6px; font-size: 15px; font-weight: 500; }
+.painel.completa .lista [data-coluna="Idade"] { grid-column: 1; }
+.painel.completa .lista [data-coluna="Nascimento"] { grid-column: 2; }
+.painel.completa .lista [data-coluna="Sexo"] { grid-column: 3; }
+.painel.completa .lista [data-coluna="Cidade"] { grid-column: 4; }
+.painel.completa .lista [data-coluna="Já participou"] { grid-column: 5; }
+.painel.completa .lista [data-coluna="Enviado em"] { grid-column: 6; }
+.linhas .mais { display: inline-block; padding: 6px 0; border: 0; background: none; color: var(--apoio); font: 600 14px "Montserrat", Arial, sans-serif; text-decoration: underline; cursor: pointer; }
+.linhas .marcar { display: flex; gap: 8px; justify-content: center; min-height: 46px; border: 2px solid var(--linha); border-radius: 10px; font-size: 15px; font-weight: 700; }
+.linhas .marcar span { display: inline; }
+.linhas .marcar input { width: 20px; height: 20px; }
+.linhas .marcar:hover { border-color: var(--laranja); }
+.linhas .marcar:has(:checked) { border-color: var(--laranja); background: var(--laranja); color: var(--preto); }
+.linhas .marcar:has(:checked) input { accent-color: var(--preto); }
+.linhas .marcar:has(:focus-visible) { outline: 3px solid var(--claro); outline-offset: 2px; }
+
+.ajuste { margin-top: 10px; font-size: 15px; }
+.ajuste summary { width: max-content; padding: 6px 0; font-weight: 600; cursor: pointer; }
+.ajuste form { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 8px; }
+.ajuste input { flex: 1 1 260px; min-width: 0; max-width: 560px; height: 44px; padding: 0 14px; border: 2px solid var(--linha); border-radius: 10px; background: var(--campo); color: var(--claro); font: 500 16px "Montserrat", Arial, sans-serif; }
+.ajuste input:focus { outline: none; border-color: var(--laranja); }
+.ajuste input:read-only { color: var(--apoio); }
+.ajuste label { flex: 1 1 260px; max-width: 420px; font-weight: 600; }
+.ajuste label input { display: block; width: 100%; margin-top: 6px; }
+.so-promocao main > :not(.titulo, .promo, .aviso, .rede) { display: none !important; }
+.promo { flex: 1 1 100%; max-width: 640px; }
+.promo > p { margin-top: 16px; line-height: 1.5; }
+.promo-situacao { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 18px; font-size: 18px; font-weight: 700; }
+.promo-situacao.ligada span { color: var(--laranja); }
+.promo .ajuste { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px; }
+.promo .ajuste button { align-self: flex-end; height: 44px; }
+.pix button, .preco button { align-self: flex-end; height: 44px; }
+.ajuste p { margin-top: 8px; color: var(--apoio); font-size: 14px; line-height: 1.45; }
+
+/* Tela estreita: um cartão por pessoa, com botões grandes para marcar.
+   O painel.js liga a classe "cartoes" quando a tabela não cabe. */
+.cartoes .topo { padding: 12px 16px; }
+.cartoes main { padding: 20px 16px 72px; }
+.cartoes .totais { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 14px 10px; }
+.cartoes .totais dd { font-size: 24px; }
+.cartoes .totais dt { font-size: 13px; }
+.cartoes .topo { flex-wrap: nowrap; gap: 8px; }
+.cartoes .topo > img { width: 68px; }
+.cartoes .abas button { padding: 0 8px; font-size: 15px; }
+.cartoes .topo .simples { padding: 0 12px; }
+
+/* o administrador tem três abas: no celular, elas ocupam o lugar do logo */
+@media (max-width: 420px) {
+  .cartoes .abas { gap: 0; }
+  .cartoes .abas button { padding: 0 6px; font-size: 14px; }
+  .cartoes:not(.equipe) .topo > img { display: none; }
+}
+@media (max-width: 359px) {
+  .cartoes:not(.equipe) .abas button { padding: 0 3px; font-size: 13px; }
+  .cartoes:not(.equipe) .topo { padding: 12px 10px; gap: 4px; }
+  .cartoes:not(.equipe) .topo .simples { padding: 0 8px; }
+}
+
+/* só a busca acompanha a rolagem */
+.cartoes main { display: flex; flex-wrap: wrap; gap: 10px; }
+.cartoes main > * { flex: 0 0 100%; min-width: 0; margin: 0; }
+.cartoes .totais { margin: 6px 0 12px; }
+.cartoes .ferramentas { display: contents; }
+.cartoes .ferramentas .busca {
+  position: sticky; top: 8px; z-index: 1; flex: 1 0 100%; height: 50px;
+  background: linear-gradient(var(--campo), var(--campo)), var(--preto);
+  box-shadow: 0 0 0 8px var(--preto);
+}
+.cartoes .ferramentas .filtro { flex: 1 0 100%; }
+.cartoes .ferramentas .simples { flex: 1; }
+
+.cartoes .lista, .cartoes .lista tbody { display: block; }
+.cartoes .lista thead { display: none; }
+.cartoes .lista tr { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 10px; padding: 18px 0; border-bottom: 1px solid var(--linha); }
+.cartoes .lista td { display: grid; grid-column: 1 / -1; grid-template-columns: 116px 1fr; gap: 10px; padding: 0; border: 0; }
+.cartoes .lista td::before { content: attr(data-coluna); color: var(--apoio); font-size: 14px; }
+.cartoes .lista td:first-child { display: block; font-size: 19px; line-height: 1.25; }
+.cartoes .lista td:first-child::before, .cartoes .lista .acao::before, .cartoes .lista .fim::before { content: none; }
+.cartoes .lista td:empty, .cartoes .lista tr:not(.aberta) .extra { display: none; }
+.cartoes .lista .numero a { padding: 4px 0; font-size: 17px; }
+
+.cartoes .lista .acao { display: block; grid-column: auto; order: 1; }
+.cartoes .marcar { display: flex; gap: 10px; justify-content: center; min-height: 52px; border: 2px solid var(--linha); border-radius: 12px; font-size: 16px; font-weight: 700; }
+.cartoes .marcar span { display: inline; }
+.cartoes .marcar:has(:checked) { border-color: var(--laranja); background: var(--laranja); color: var(--preto); }
+.cartoes .marcar:has(:checked) input { accent-color: var(--preto); }
+.cartoes .marcar:has(:focus-visible) { outline: 3px solid var(--claro); outline-offset: 2px; }
+.cartoes.equipe .titulo { margin-bottom: 0; }
+.cartoes.equipe .marcar { min-height: 56px; }
+.cartoes .lista .fim { display: flex; justify-content: space-between; order: 2; }
+.cartoes .mais { display: block; min-height: 40px; border: 0; background: none; color: var(--apoio); font: 600 15px "Montserrat", Arial, sans-serif; text-decoration: underline; cursor: pointer; }
+
+@media (min-width: 700px) {
+  .cartoes .ferramentas .filtro { flex: 1 1 200px; }
+  .cartoes .lista tr { max-width: 640px; }
+}
+
+@media (max-width: 359px) {
+  .topo > img { display: none; }
+}
+
+/* aviso de internet: fica à vista mesmo com a lista rolada */
+.rede:not(:empty) {
+  position: fixed; z-index: 5; right: 16px; bottom: 16px; left: 16px;
+  max-width: 560px; margin: 0 auto; padding: 14px 18px;
+  border-radius: 10px; background: var(--laranja); color: var(--preto);
+  font-size: 15px; font-weight: 600; line-height: 1.4;
+}
+
+/* comprovantes */
+.ver-comprovante { display: block; padding: 4px 0; border: 0; background: none; color: var(--laranja); font: 600 14px "Montserrat", Arial, sans-serif; text-align: left; text-decoration: underline; cursor: pointer; }
+.lista .sem { color: var(--apoio); font-weight: 500; }
+.visor { width: min(520px, 100vw - 24px); max-height: calc(100dvh - 24px); margin: auto; padding: 22px; overflow: auto; border: 2px solid var(--linha); border-radius: 14px; background: var(--preto); color: var(--claro); }
+.visor::backdrop { background: rgb(7 7 7 / 82%); }
+.visor h2 { font-size: 22px; overflow-wrap: anywhere; }
+.visor-valor { margin: 6px 0 16px; color: var(--apoio); font-size: 15px; line-height: 1.45; }
+.visor-corpo { display: grid; place-items: center; min-height: 160px; margin-bottom: 16px; }
+.visor-corpo img { width: auto; max-width: 100%; max-height: 52dvh; }
+.visor-acoes { display: flex; gap: 10px; margin-top: 10px; }
+.visor-acoes > * { display: grid; flex: 1; place-items: center; text-decoration: none; }

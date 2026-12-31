@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Inscrição | Rebanhão com Cristo 2027</title>
+  <meta name="description" content="Faça sua inscrição para o Rebanhão com Cristo, 06 e 07 de fevereiro de 2027, em Dois Vizinhos.">
+  <meta name="theme-color" content="#070707">
+  <link rel="icon" href="favicon.ico" sizes="32x32">
+  <link rel="icon" href="assets/icones/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="assets/icones/apple-touch-icon.png">
+  <link rel="manifest" href="site.webmanifest">
+  <link rel="preload" href="assets/fonts/montserrat-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/style.css?v=20261230-19">
+  <link rel="stylesheet" href="css/formulario.css?v=20261230-19">
+</head>
+<body class="pagina-formulario">
+<header class="lateral">
+  <a class="lateral-logo" href="index.html"><img src="assets/logo-rebanhao.svg?v=20261230-19" width="551" height="248" alt="Rebanhão com Cristo, voltar ao início"></a>
+  <img class="lateral-cordeiro" src="assets/cordeiro.webp?v=20261230-19" width="532" height="1054" alt="">
+</header>
+<main>
+  <form class="formulario" data-tabela="inscricoes" data-fechado="As inscrições ainda estão fechadas. Em breve elas abrem aqui." data-encerrado="As inscrições para o Rebanhão 2027 estão encerradas." novalidate>
+    <a class="voltar" href="index.html">Voltar ao início</a>
+    <h1>Faça sua inscrição</h1>
+    <p class="intro">06 e 07 de fevereiro de 2027, no Centro Comunitário da Paróquia Imaculada Conceição, em Dois Vizinhos. Começa às 7h do sábado, dia 06.</p>
+
+    <!-- lote atual: vagas, valores e datas ficam em js/lotes.js. A troca é automática, à meia-noite ou quando acabam as vagas -->
+    <div class="vagas" role="status">
+      <p><strong></strong> <span></span></p>
+      <div class="vagas-barra" aria-hidden="true"><i></i></div>
+    </div>
+
+    <!-- só aparecem com a promoção ligada no painel -->
+    <p class="promocao" hidden><b>Promoção no Pix</b> <strong></strong> <span>Preencha os seus dados, escolha a promoção no fim e depois preencha os da 2ª pessoa.</span></p>
+    <div class="dupla" hidden>
+      <strong></strong>
+      <p>Agora preencha os dados da 2ª pessoa. As duas inscrições são enviadas juntas, com um Pix só.</p>
+      <button type="button">Voltar para a 1ª pessoa</button>
+    </div>
+
+    <div class="campo" data-tipo="nome" data-vazio="Escreva seu nome completo.">
+      <label for="nome">Nome completo</label>
+      <input id="nome" name="nome" autocomplete="name" maxlength="120">
+      <p class="erro"></p>
+    </div>
+
+    <fieldset class="campo" data-tipo="opcao" data-vazio="Marque uma opção.">
+      <legend class="so-leitor">Sexo</legend>
+      <div class="opcoes">
+        <label><input type="radio" name="sexo" value="masculino"><span>Masculino</span></label>
+        <label><input type="radio" name="sexo" value="feminino"><span>Feminino</span></label>
+      </div>
+      <p class="erro"></p>
+    </fieldset>
+
+    <div class="campo" data-tipo="data" data-vazio="Escreva sua data de nascimento.">
+      <label for="data_nascimento">Data de nascimento</label>
+      <p class="ajuda">A idade mínima é 14 anos, completos até 06/02/2027.</p>
+      <input id="data_nascimento" name="data_nascimento" inputmode="numeric" autocomplete="bday" maxlength="10" placeholder="dd/mm/aaaa">
+      <p class="erro"></p>
+    </div>
+
+    <div class="campo" data-tipo="telefone" data-vazio="Escreva seu telefone.">
+      <label for="telefone">Telefone pessoal</label>
+      <input id="telefone" name="telefone" type="tel" inputmode="numeric" maxlength="20" placeholder="(46) 99999-0000" autocomplete="tel-national">
+      <p class="erro"></p>
+    </div>
+
+    <div class="campo" data-tipo="telefone" data-vazio="Escreva o telefone de um responsável." data-quando="menor" hidden>
+      <label for="telefone_responsavel">Telefone de um responsável</label>
+      <p class="ajuda">Obrigatório para quem ainda não tem 18 anos no dia do retiro.</p>
+      <input id="telefone_responsavel" name="telefone_responsavel" type="tel" inputmode="numeric" maxlength="20" placeholder="(46) 99999-0000" autocomplete="off">
+      <p class="erro"></p>
+    </div>
+
+    <div class="campo" data-tipo="texto" data-vazio="Escreva sua cidade.">
+      <label for="cidade">Cidade onde mora</label>
+      <input id="cidade" name="cidade" autocomplete="address-level2" maxlength="80">
+      <p class="erro"></p>
+    </div>
+
+    <fieldset class="campo" data-tipo="sim-nao" data-vazio="Marque uma opção.">
+      <legend>Já participou de alguma edição do Rebanhão?</legend>
+      <div class="opcoes">
+        <label><input type="radio" name="ja_participou" value="sim"><span>Sim</span></label>
+        <label><input type="radio" name="ja_participou" value="nao"><span>Não</span></label>
+      </div>
+      <p class="erro"></p>
+    </fieldset>
+
+    <fieldset class="campo" data-tipo="opcao" data-vazio="Marque uma opção." data-so-na-tela>
+      <legend>Possui alguma restrição alimentar?</legend>
+      <div class="opcoes">
+        <label><input type="radio" name="tem_restricao" value="sim"><span>Sim</span></label>
+        <label><input type="radio" name="tem_restricao" value="nao"><span>Não</span></label>
+      </div>
+      <p class="erro"></p>
+    </fieldset>
+
+    <div class="campo" data-tipo="texto" data-vazio="Conte qual é a restrição." data-quando="tem_restricao=sim" hidden>
+      <label for="restricao_alimentar">Qual restrição?</label>
+      <input id="restricao_alimentar" name="restricao_alimentar" maxlength="300" autocomplete="off">
+      <p class="erro"></p>
+    </div>
+
+    <fieldset class="campo" data-tipo="sim-nao" data-vazio="Marque “Sim” para continuar.">
+      <legend>Não haverá alojamento no retiro, você está ciente disso?</legend>
+      <div class="opcoes">
+        <label><input type="checkbox" name="ciente_sem_alojamento" value="sim"><span>Sim</span></label>
+      </div>
+      <p class="erro"></p>
+    </fieldset>
+
+    <div class="isca" aria-hidden="true"><label>Site <input name="site" tabindex="-1" autocomplete="off"></label></div>
+
+    <fieldset class="campo pagamento" data-tipo="opcao" data-vazio="Escolha como vai pagar.">
+      <legend>Como você vai pagar?</legend>
+      <div class="opcoes">
+        <label class="com-pix"><input type="radio" name="pagamento" value="pix"><span><b>Pix</b> <strong></strong> <small></small></span></label>
+        <label class="com-promo" hidden><input type="radio" name="pagamento" value="promo"><span><b>Promoção no Pix</b> <strong></strong> <small>Um pagamento só para as duas pessoas</small></span></label>
+        <label class="no-dia"><input type="radio" name="pagamento" value="dinheiro"><span><b>Dinheiro</b> <strong></strong> <small>Só no dia do retiro</small></span></label>
+      </div>
+      <p class="ajuda nota-pix">No Pix, a próxima tela tem a chave e o lugar para anexar o comprovante.</p>
+      <p class="erro"></p>
+    </fieldset>
+
+    <div class="termos">
+      <h2>Seus dados</h2>
+      <p>A RCC da Diocese de Palmas e Francisco Beltrão e o Grupo de Oração Jovem Guerreiros da Luz atuam de acordo com a Lei Geral de Proteção de Dados (LGPD), Lei nº 13.709/2018. Dessa forma, seus dados estarão seguros e não serão divulgados ou compartilhados. Eles são usados só pela equipe do Rebanhão, para organizar o retiro.</p>
+    </div>
+
+    <p class="aviso" role="alert"></p>
+    <button class="botao" type="submit">FINALIZAR PAGAMENTO</button>
+  </form>
+
+  <div class="sucesso" tabindex="-1" hidden>
+    <h1 class="falta" hidden>Falta o pagamento</h1>
+    <h1 class="pronta">Inscrição recebida, <span class="primeiro-nome"></span>!</h1>
+    <div class="pagamentos"></div>
+    <p class="pronta">Esperamos você nos dias 06 e 07 de fevereiro de 2027, no Centro Comunitário da Paróquia Imaculada Conceição, em Dois Vizinhos. Começa às 7h do sábado, dia 06.</p>
+    <p class="pronta">Lembre: não haverá alojamento no retiro.</p>
+    <button class="botao outra" type="button">INSCREVER OUTRA PESSOA</button>
+    <a href="index.html">Voltar ao início</a>
+  </div>
+  <template id="modelo-dinheiro">
+    <div class="pagar">
+      <h2></h2>
+      <p class="recebido">Pagamento no dia do retiro.</p>
+      <p class="lembrete">Leve o valor em dinheiro e pague para a equipe na chegada.</p>
+    </div>
+  </template>
+  <!-- um destes para cada inscrição com Pix feita neste aparelho -->
+  <template id="modelo-pix">
+    <div class="pagar">
+      <h2></h2>
+      <div class="falta-pagar">
+        <p class="reserva"></p>
+        <p class="passo">1. Copie a chave e faça o Pix pelo aplicativo do seu banco.</p>
+        <dl class="dados-pix">
+          <div><dt>Chave Pix</dt><dd class="chave"></dd></div>
+          <div><dt>Valor</dt><dd class="valor"></dd></div>
+          <div><dt>Quem recebe</dt><dd class="recebedor"></dd></div>
+        </dl>
+        <button class="botao copiar" type="button">COPIAR CHAVE PIX</button>
+        <p class="lembrete">Antes de confirmar, confira no aplicativo se o destinatário e o valor são esses mesmos.</p>
+        <p class="passo">2. Anexe o comprovante e envie a inscrição. Se precisar sair para pagar, é só abrir esta página de novo neste aparelho.</p>
+      </div>
+      <p class="recebido" role="status"></p>
+      <p class="lembrete">Lembre-se de guardar seu comprovante, em caso de imprevistos.</p>
+      <label class="anexar"><input type="file" accept="image/*,application/pdf"><span>ANEXAR COMPROVANTE</span></label>
+      <p class="anexado" role="status"></p>
+      <p class="aviso" role="alert"></p>
+      <button class="botao concluir" type="button">ENVIAR INSCRIÇÃO</button>
+    </div>
+  </template>
+</main>
+<script src="js/config.js?v=20261230-19"></script>
+<script src="js/lotes.js?v=20261230-19"></script>
+<script src="js/banco.js?v=20261230-19"></script>
+<script src="js/formulario.js?v=20261230-19"></script>
+<script src="js/logo.js?v=20261230-19"></script>
+</body>
+</html>
