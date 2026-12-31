@@ -69,9 +69,9 @@
 .linhas .lista thead { display: none; }
 .linhas .lista { margin-top: 6px; border-top: 1px solid rgb(253 238 238 / 22%); }
 .linhas .lista tr { display: grid; grid-template-columns: max(180px, 20%) 130px 136px minmax(0, 1fr) 90px; column-gap: 14px; align-items: center; min-height: 62px; padding: 7px 12px; border-bottom: 1px solid rgb(253 238 238 / 22%); }
-.linhas.equipe .lista tr { grid-template-columns: max(180px, 20%) 130px 136px 150px minmax(0, 1fr); }
+.linhas.equipe .lista tr { grid-template-columns: max(180px, 20%) 130px 136px 120px minmax(0, 1fr); }
 .linhas.pedidos .lista tr { grid-template-columns: max(180px, 20%) 130px 136px 70px 90px minmax(0, 1fr) 60px; }
-.linhas.pedidos.equipe .lista tr { grid-template-columns: max(180px, 20%) 130px 136px 70px 90px minmax(0, 1fr); }
+.linhas.pedidos.equipe .lista tr { grid-template-columns: max(180px, 20%) 130px 136px 70px minmax(0, 1fr); }
 .linhas.completa .lista tr { grid-template-columns: 20% 130px 136px 150px 160px minmax(0, 1fr) 80px; }
 .linhas .lista tbody tr:hover { background: var(--campo); }
 .painel.linhas .lista td { grid-row: 1; grid-column: 4; min-width: 0; padding: 0; border: 0; overflow-wrap: anywhere; }

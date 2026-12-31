@@ -53,11 +53,11 @@
   const parDe = (i) => (recebidas.inscricoes || []).find((o) => i.dupla && o.id === i.dupla);
   const textoPagamento = (i) => ('quantidade' in i ? (i.centavos ? `Pix ${Lotes.reais(i.centavos / 100).replace(',00', '')}` : '') : `${i.pagamento === 'pix' ? 'Pix' : 'Dinheiro'} ${Lotes.reais(i.valor).replace(',00', '')}`);
 
-  // Para a equipe e o administrador, o comprovante fica a um toque.
+  // Para o administrador, o comprovante fica a um toque.
   function pagamentoNaTela(i) {
     const s = document.createElement('span');
     s.textContent = textoPagamento(i);
-    if (!textoPagamento(i).startsWith('Pix')) return s;
+    if (!textoPagamento(i).startsWith('Pix') || !Banco.ehAdmin()) return s;
     if (i.dupla) {
       const promo = document.createElement('small');
       promo.className = 'da-promo';
@@ -155,7 +155,7 @@
     },
     camisetas: {
       equipe: {
-        colunas: ['Nome', 'Tamanho', 'Quantidade', 'Pago', 'Entregue', 'Pagamento'],
+        colunas: ['Nome', 'Tamanho', 'Quantidade', 'Pago', 'Entregue'],
         filtros: ['Todos os pedidos', 'Falta pagar', 'Pago, falta entregar', ...TAMANHOS.map((t) => 'Tamanho ' + t)],
       },
       titulo: 'Camisetas',
