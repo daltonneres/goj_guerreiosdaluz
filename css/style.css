@@ -176,8 +176,11 @@ section, .rodape { position: relative; }
 .faixa span { margin: 0 .35em; font-weight: 400; }
 .rodape { display: flex; flex-direction: column; align-items: center; gap: 36px; padding: 72px 24px 88px; }
 .rodape h2 { font-size: 12px; font-weight: 500; letter-spacing: .42em; margin-right: -.42em; }
-.logo-goj { width: 120px; }
-.logo-rcc { width: 200px; }
+.logos { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 30px 34px; }
+.logos img { display: block; height: auto; }
+.logo-goj img { width: 100%; }
+.logo-goj { width: 240px; }
+.logo-rcc { width: 283px; max-width: 100%; }
 .redes { display: flex; justify-content: center; gap: 16px; }
 .redes a { display: grid; place-items: center; width: 52px; height: 52px; border: 2px solid var(--laranja); border-radius: 50%; color: var(--claro); transition: background-color .2s, color .2s, scale .16s var(--saida); }
 .redes a:active { scale: .94; }
@@ -239,7 +242,7 @@ section, .rodape { position: relative; }
   .sobre h2.surge { animation-name: entrar; }
   .tema-simbolo.surge { animation: surgir 1s var(--saida) backwards; }
   .tema-frase.surge, .playlist-frase.surge, .logo-goj.surge { animation-delay: .15s; }
-  .tema cite.surge, .playlist-selo.surge, .logo-rcc.surge { animation-delay: .3s; }
+  .tema cite.surge, .playlist-selo.surge { animation-delay: .3s; }
   .playlist-celular.surge { animation-delay: .2s; }
 
   .faixa p { animation: passar 14s linear infinite; }
@@ -323,9 +326,10 @@ section, .rodape { position: relative; }
 
   .rodape { display: block; height: calc(683 * var(--u)); padding: 0; }
   .rodape h2 { left: 0; right: 0; top: calc(321 * var(--u)); margin: 0; font-size: calc(10.4 * var(--u)); line-height: 1; text-align: center; text-indent: .42em; }
-  .logo-goj { left: calc(500 * var(--u)); top: calc(383 * var(--u)); width: calc(134 * var(--u)); }
-  .redes { left: 0; right: 0; top: calc(572 * var(--u)); }
-  .logo-rcc { left: calc(684 * var(--u)); top: calc(366 * var(--u)); width: calc(184 * var(--u)); }
+  .logos { left: 0; right: 0; top: calc(366 * var(--u)); flex-wrap: nowrap; gap: calc(31 * var(--u)); }
+  .logo-goj { width: calc(220 * var(--u)); }
+  .redes { left: 0; right: 0; top: calc(500 * var(--u)); }
+  .logo-rcc { width: calc(263 * var(--u)); }
 }
 
 @media (prefers-reduced-motion: reduce) {
