@@ -32,7 +32,7 @@
     olho.unobserve(target);
     target.classList.replace('oculta', 'surge');
   }), { threshold: .15 });
-  document.querySelectorAll('.camiseta h2, .camiseta .botao-pedido, .tema-simbolo, .tema-frase, .tema cite, .sobre h2, .sobre-texto p, .playlist > *, .rodape > *').forEach((e) => {
+  document.querySelectorAll('.camiseta h2, .camiseta .botao-pedido, .tema-simbolo, .tema-frase, .tema cite, .sobre h2, .sobre-texto p, .playlist > *, .faq h2, .faq details, .rodape > *').forEach((e) => {
     e.classList.add('oculta');
     olho.observe(e);
   });
